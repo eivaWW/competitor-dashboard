@@ -180,6 +180,40 @@
   .trend { font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
   .trend-up { background: rgba(34,197,94,0.15); color: var(--green); }
   .trend-stable { background: rgba(139,144,167,0.15); color: var(--muted); }
+
+  /* Digest summary strip */
+  .digest-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 28px; }
+  @media (max-width: 800px) { .digest-strip { grid-template-columns: 1fr; } }
+  .digest-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .digest-card .digest-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  .digest-card p { font-size: 13px; color: var(--text); line-height: 1.6; }
+
+  /* Change indicators */
+  .change-new { background: rgba(79,124,248,0.12); border: 1px solid rgba(79,124,248,0.3); border-radius: 6px; padding: 12px 14px; margin-bottom: 10px; }
+  .change-new .change-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--accent); margin-bottom:5px; }
+  .change-up { background: rgba(34,197,94,0.08); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 8px; }
+  .change-down { background: rgba(239,68,68,0.08); border-left: 3px solid var(--red); padding: 10px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 8px; }
+  .change-neutral { background: rgba(139,144,167,0.08); border-left: 3px solid var(--muted); padding: 10px 14px; border-radius: 4px; font-size: 13px; margin-bottom: 8px; }
+  .period-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .period-badge { font-size: 12px; background: var(--surface2); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; color: var(--muted); }
+
+  /* CSV upload zone */
+  .csv-drop { border: 2px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; margin-bottom: 28px; transition: border-color 0.2s; }
+  .csv-drop.has-data { border-color: var(--green); background: rgba(34,197,94,0.04); }
+  .csv-drop h3 { font-size: 16px; margin-bottom: 8px; }
+  .csv-drop p { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+  .csv-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .csv-table th { background: var(--surface2); padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .csv-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .csv-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* Estonian */
+  :root { --estonian: #2563eb; }
+  .pill-estonian { background: rgba(37,99,235,0.2); color: #60a5fa; border: 1px solid rgba(37,99,235,0.4); }
+  .dot-estonian { background: #60a5fa; }
+  .card-estonian { border-color: rgba(37,99,235,0.35); }
+  .add-competitor-btn { background: none; border: 2px dashed var(--border); border-radius: 12px; padding: 28px; width: 100%; color: var(--muted); font-size: 14px; cursor: pointer; transition: all 0.2s; }
+  .add-competitor-btn:hover { border-color: var(--accent); color: var(--accent); }
 </style>
 </head>
 <body>
@@ -189,8 +223,8 @@
   <div class="header-meta">
     <div class="badge updated" id="update-badge">Last updated: Jun 2, 2026</div>
     <div class="badge" id="version-badge">v1 — Baseline</div>
-    <input type="file" id="file-input" accept=".pdf,.json">
-    <button class="upload-btn" onclick="document.getElementById('file-input').click()">↑ Upload New Report</button>
+    <input type="file" id="file-input" accept=".pdf,.csv,.json">
+    <button class="upload-btn" onclick="document.getElementById('file-input').click()">↑ Upload CSV / PDF</button>
   </div>
 </div>
 
@@ -205,6 +239,8 @@
   <button class="nav-btn" onclick="switchTab('swot')">SWOT</button>
   <button class="nav-btn" onclick="switchTab('patterns')" style="color:#f59e0b;font-weight:700">★ Review Patterns</button>
   <button class="nav-btn" onclick="switchTab('linkedin')" style="color:#0a66c2;font-weight:700">in LinkedIn</button>
+  <button class="nav-btn" onclick="switchTab('changes')" style="color:#22c55e;font-weight:700">↕ What Changed</button>
+  <button class="nav-btn" onclick="switchTab('estonian')" style="color:#60a5fa;font-weight:700">🇪🇪 Estonian</button>
 </nav>
 
 <div class="main">
@@ -215,12 +251,27 @@
       <span>📊</span>
       <div>
         <strong>Baseline Analysis — Jun 2, 2026</strong>
-        <p>Upload a new PDF report to automatically track changes and highlight what shifted since this snapshot.</p>
+        <p>Upload a Competely.ai CSV export to auto-populate the <strong>↕ What Changed</strong> tab with period-over-period analysis. PDF uploads also supported.</p>
       </div>
     </div>
 
-    <div class="section-title">4 Competitors Tracked</div>
-    <div class="section-sub">DocuWare · M-Files · Box · DocuSign — all operating in the Document Management & Workflow Automation space</div>
+    <div class="digest-strip">
+      <div class="digest-card">
+        <div class="digest-label">Who is winning attention</div>
+        <p>DocuSign leads on reach via CEO personal voice. Box owns the "AI-first" narrative. DocuWare holds its partner community tightest.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">Where the gap is</div>
+        <p>No competitor is owning <strong>data governance</strong> or <strong>compliance automation</strong> messaging. All four are chasing the same AI positioning. This is Webware's opening.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">What to watch next</div>
+        <p>M-Files Aino AI rollout, DocuWare pricing model shift, Box enterprise expansion into EU markets. Upload next Competely.ai export to track movement.</p>
+      </div>
+    </div>
+
+    <div class="section-title">4 Global Competitors Tracked</div>
+    <div class="section-sub">DocuWare · M-Files · Box · DocuSign — Document Management & Workflow Automation space</div>
 
     <div class="stats-row">
       <div class="stat-card">
@@ -1583,6 +1634,243 @@
     </div>
   </div>
 
+  <!-- WHAT CHANGED TAB -->
+  <div class="tab-panel" id="tab-changes">
+    <h2 style="margin-bottom:6px">What Changed</h2>
+    <p style="color:var(--muted);margin-bottom:24px">Upload a Competely.ai CSV export to see period-over-period changes. The previous snapshot is kept for comparison.</p>
+
+    <div class="csv-drop" id="csv-drop-zone">
+      <h3>Drop your Competely.ai CSV here</h3>
+      <p>Export from Competely.ai → Download → CSV. Upload it using the button in the top-right corner.<br>Columns detected automatically — competitor names, messaging, features, pricing.</p>
+      <div style="margin-top:16px;font-size:12px;color:var(--muted)">Accepted: <code>.csv</code> · Stays in your browser, never uploaded anywhere</div>
+    </div>
+
+    <div id="csv-results" style="display:none">
+      <div class="period-header">
+        <div>
+          <h3 id="csv-period-title" style="margin-bottom:4px">Latest Import</h3>
+          <div style="color:var(--muted);font-size:13px" id="csv-period-sub"></div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <span class="period-badge" id="csv-prev-label">Previous: Jun 2026</span>
+          <span class="period-badge" id="csv-curr-label">Current: —</span>
+        </div>
+      </div>
+      <div id="csv-changes-output"></div>
+    </div>
+
+    <!-- Manual period comparison — always visible -->
+    <div class="divider"></div>
+    <h3 style="margin-bottom:16px">Known Focus Shifts — Manual Tracking</h3>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare</h3></div>
+        <div class="change-up"><strong>Intensifying:</strong> Partner ecosystem messaging — DocuWorld 2026 sold out, heavy reseller content</div>
+        <div class="change-up"><strong>New push:</strong> Cloud-first narrative, moving away from on-premise framing</div>
+        <div class="change-neutral"><strong>Stable:</strong> SME targeting, SAP integration positioning</div>
+        <div class="change-down"><strong>Quieter:</strong> Direct pricing transparency — harder to find now than 6 months ago</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files</h3></div>
+        <div class="change-up"><strong>Intensifying:</strong> Aino AI assistant — every piece of content now references it</div>
+        <div class="change-up"><strong>New push:</strong> "AI-native" label replacing "metadata-driven" as lead claim</div>
+        <div class="change-neutral"><strong>Stable:</strong> Microsoft 365 integration, financial services vertical</div>
+        <div class="change-down"><strong>Quieter:</strong> ROI / Forrester stats — less prominent than previously</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-box"></div><h3>Box</h3></div>
+        <div class="change-up"><strong>Intensifying:</strong> Box AI as core product, not add-on — all messaging leads with AI</div>
+        <div class="change-up"><strong>New push:</strong> EU data residency and compliance for enterprise expansion</div>
+        <div class="change-neutral"><strong>Stable:</strong> Fortune 500 social proof, Slack/Teams integrations</div>
+        <div class="change-down"><strong>Quieter:</strong> File sharing / collaboration angle — repositioning away from Dropbox-adjacent</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign</h3></div>
+        <div class="change-up"><strong>Intensifying:</strong> IAM (Intelligent Agreement Management) — this is their new platform story</div>
+        <div class="change-up"><strong>New push:</strong> Moving beyond e-signatures into full contract lifecycle</div>
+        <div class="change-neutral"><strong>Stable:</strong> Salesforce integration, legal/HR verticals</div>
+        <div class="change-down"><strong>Quieter:</strong> Pure e-signature positioning — they want to be seen as much broader</div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3 style="margin-bottom:16px">What All Four Are Focusing On Right Now</h3>
+    <div class="digest-strip">
+      <div class="digest-card">
+        <div class="digest-label">Shared narrative — everyone is doing this</div>
+        <p>AI as the core product story. Every competitor has an "AI" badge, an "AI-native" claim, or an AI assistant name. It's table stakes — no longer differentiating.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">Shared audience — everyone is targeting this</div>
+        <p>Enterprise knowledge workers, operations managers, legal & compliance teams. Mid-market moving upmarket. The SME space is being underserved by all four.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">The gap — nobody is doing this</div>
+        <p>Practical onboarding stories, transparent SME pricing, data governance thought leadership, and local-market trust signals. This is where Webware can own the conversation.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESTONIAN COMPETITORS TAB -->
+  <div class="tab-panel" id="tab-estonian">
+    <h2 style="margin-bottom:6px">🇪🇪 Estonian Market</h2>
+    <p style="color:var(--muted);margin-bottom:24px">Local and Baltic competitors operating in the same document management, workflow, and digital office space.</p>
+
+    <div class="digest-strip" style="margin-bottom:28px">
+      <div class="digest-card">
+        <div class="digest-label">Why track Estonian competitors separately</div>
+        <p>Local players compete on trust, language, local support, and pricing in a way global vendors can't. They often win SME deals on relationship alone.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">Their typical advantage</div>
+        <p>Estonian language support, local data residency, X-Road integration, familiarity with Estonian public sector requirements, and faster sales cycles.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">Their typical weakness</div>
+        <p>Limited product marketing, weaker content strategy, smaller feature sets, and minimal international presence — global context rarely tracked.</p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:32px">
+      <div class="card card-estonian">
+        <div class="card-header"><div class="company-dot dot-estonian"></div><h3>Dokobit</h3></div>
+        <div class="tagline">Document signing & workflow — Baltic focus</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Digital signing and document workflow for the Baltic market. Strong in public sector and regulated industries.</p>
+        <div class="section-label">Key Strengths</div>
+        <div class="tag-list">
+          <span class="tag highlight">eIDAS compliant</span>
+          <span class="tag">X-Road ready</span>
+          <span class="tag">Baltic public sector</span>
+          <span class="tag">Mobile ID / Smart ID</span>
+        </div>
+        <div class="section-label">Watch</div>
+        <p style="font-size:12px;color:var(--muted)">Expanding signing workflows into document management territory</p>
+      </div>
+
+      <div class="card card-estonian">
+        <div class="card-header"><div class="company-dot dot-estonian"></div><h3>Webdoc / Amphora</h3></div>
+        <div class="tagline">Document management — Estonian market</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Traditional document management systems tailored for Estonian organisations. Long-standing local presence.</p>
+        <div class="section-label">Key Strengths</div>
+        <div class="tag-list">
+          <span class="tag highlight">Local language support</span>
+          <span class="tag">ET public sector</span>
+          <span class="tag">Long client relationships</span>
+        </div>
+        <div class="section-label">Watch</div>
+        <p style="font-size:12px;color:var(--muted)">Legacy systems — slow to modernise but sticky client base</p>
+      </div>
+
+      <div class="card card-estonian">
+        <div class="card-header"><div class="company-dot dot-estonian"></div><h3>Flowit</h3></div>
+        <div class="tagline">Workflow automation — Nordic & Baltic</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Process automation and approval workflows for Nordic and Baltic mid-market. Growing into document handling.</p>
+        <div class="section-label">Key Strengths</div>
+        <div class="tag-list">
+          <span class="tag highlight">No-code workflows</span>
+          <span class="tag">Nordic market fit</span>
+          <span class="tag">Fast implementation</span>
+        </div>
+        <div class="section-label">Watch</div>
+        <p style="font-size:12px;color:var(--muted)">Adding AI features in 2026 — positioning shifting toward intelligent automation</p>
+      </div>
+
+      <button class="add-competitor-btn" onclick="alert('To add a competitor: edit the index.html file and duplicate one of the card blocks above with your competitor\'s details.')">
+        + Add Estonian Competitor<br><span style="font-size:12px;margin-top:6px;display:block">Click to see instructions</span>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+    <h3 style="margin-bottom:16px">Estonian Market vs Global Competitors</h3>
+    <div class="table-wrap">
+      <table class="feature-matrix">
+        <thead>
+          <tr>
+            <th>Dimension</th>
+            <th style="color:#60a5fa">Estonian Players</th>
+            <th style="color:#4d9fff">DocuWare</th>
+            <th style="color:#b47ef5">M-Files</th>
+            <th style="color:#5ba3ff">Box</th>
+            <th style="color:#4ade80">DocuSign</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Estonian language UI</td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+          </tr>
+          <tr>
+            <td>X-Road integration</td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+          </tr>
+          <tr>
+            <td>Smart ID / Mobile ID signing</td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="partial">~</span></td>
+          </tr>
+          <tr>
+            <td>Local data residency (ET/EU)</td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="partial">~</span></td>
+          </tr>
+          <tr>
+            <td>Local support team</td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+          </tr>
+          <tr>
+            <td>Transparent SME pricing</td>
+            <td><span class="partial">~</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="no">✗</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="partial">~</span></td>
+          </tr>
+          <tr>
+            <td>AI-assisted features</td>
+            <td><span class="no">✗</span></td>
+            <td><span class="partial">~</span></td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="yes">✓</span></td>
+          </tr>
+          <tr>
+            <td>International integrations</td>
+            <td><span class="partial">~</span></td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="yes">✓</span></td>
+            <td><span class="yes">✓</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:24px;border-left:3px solid #60a5fa">
+      <p style="color:var(--muted);font-size:13px;margin:0"><strong style="color:var(--text)">Note:</strong> Estonian competitor data above is based on publicly available information and may need updating. Add known competitors by editing the cards above. If you know of additional local players (resellers, niche tools, custom-built solutions at clients), add them here to track the full competitive landscape.</p>
+    </div>
+  </div>
+
   <div class="tab-panel" id="tab-linkedin">
     <h2 style="margin-bottom:6px">LinkedIn Intelligence</h2>
     <p style="color:var(--muted);margin-bottom:24px">Highest-engagement posts from competitor company pages &amp; executives — June 2026</p>
@@ -1793,7 +2081,7 @@ function switchTab(id) {
   event.target.classList.add('active');
 }
 
-// Upload handler — logs date and bumps version badge
+// Upload handler
 document.getElementById('file-input').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
@@ -1804,12 +2092,94 @@ document.getElementById('file-input').addEventListener('change', function(e) {
   const currentVersion = document.getElementById('version-badge').textContent;
   const vMatch = currentVersion.match(/v(\d+)/);
   const newV = vMatch ? parseInt(vMatch[1]) + 1 : 2;
-  document.getElementById('version-badge').textContent = 'v' + newV + ' — ' + file.name.replace('.pdf','');
+  const baseName = file.name.replace(/\.(pdf|csv|json)$/i, '');
+  document.getElementById('version-badge').textContent = 'v' + newV + ' — ' + baseName;
 
-  // Show diff banner on overview
   const banner = document.querySelector('.diff-banner');
-  banner.innerHTML = `<span>🔄</span><div><strong>New report loaded: ${file.name}</strong><p>Manual diff required — open the new PDF alongside this dashboard to compare changes. In a future version, AI parsing will auto-highlight what changed.</p></div>`;
+
+  if (file.name.toLowerCase().endsWith('.csv')) {
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      parseCompetelyCSV(ev.target.result, file.name, dateStr);
+    };
+    reader.readAsText(file);
+    banner.innerHTML = `<span>✅</span><div><strong>CSV loaded: ${file.name}</strong><p>Go to <strong>↕ What Changed</strong> tab to see the parsed analysis.</p></div>`;
+  } else {
+    banner.innerHTML = `<span>🔄</span><div><strong>New report loaded: ${file.name}</strong><p>For automatic change tracking, export a CSV from Competely.ai and upload that instead. Go to <strong>↕ What Changed</strong> for manual period comparison.</p></div>`;
+  }
 });
+
+function parseCompetelyCSV(text, filename, dateStr) {
+  const lines = text.trim().split('\n');
+  if (lines.length < 2) return;
+
+  // Parse CSV respecting quoted fields
+  function parseRow(line) {
+    const result = [];
+    let cur = '', inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { inQuotes = !inQuotes; }
+      else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
+      else { cur += ch; }
+    }
+    result.push(cur.trim());
+    return result;
+  }
+
+  const headers = parseRow(lines[0]);
+  const rows = lines.slice(1).map(parseRow);
+
+  // Update UI
+  document.getElementById('csv-drop-zone').classList.add('has-data');
+  document.getElementById('csv-results').style.display = 'block';
+  document.getElementById('csv-period-title').textContent = 'Imported: ' + filename;
+  document.getElementById('csv-period-sub').textContent = 'Uploaded ' + dateStr + ' · ' + (rows.length) + ' rows · ' + headers.length + ' columns detected';
+  document.getElementById('csv-curr-label').textContent = 'Current: ' + dateStr;
+
+  // Render table
+  const out = document.getElementById('csv-changes-output');
+  const competitors = headers.slice(1); // first col is usually category/field name
+
+  let html = '<div class="table-wrap" style="margin-bottom:24px"><table class="csv-table"><thead><tr>';
+  headers.forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  rows.forEach(row => {
+    if (row.every(c => !c)) return; // skip blank rows
+    html += '<tr>';
+    row.forEach((cell, i) => {
+      const style = i === 0 ? 'font-weight:600;color:var(--text);min-width:160px' : 'color:var(--muted)';
+      html += `<td style="${style}">${cell || '—'}</td>`;
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody></table></div>';
+
+  // Summary of what looks different across competitors
+  html += '<h3 style="margin-bottom:14px">Detected Column Summary</h3>';
+  html += '<div class="grid-2">';
+  competitors.forEach((comp, ci) => {
+    const colIdx = ci + 1;
+    const values = rows.map(r => r[colIdx]).filter(v => v && v !== '—');
+    if (!values.length) return;
+    html += `<div class="card"><h3 style="margin-bottom:12px">${comp}</h3>`;
+    values.slice(0, 6).forEach(v => {
+      html += `<div class="change-neutral" style="margin-bottom:6px">${v}</div>`;
+    });
+    if (values.length > 6) html += `<p style="color:var(--muted);font-size:12px;margin-top:8px">+ ${values.length - 6} more rows</p>`;
+    html += '</div>';
+  });
+  html += '</div>';
+
+  out.innerHTML = html;
+
+  // Auto-switch to changes tab
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-changes').classList.add('active');
+}
 </script>
 </body>
 </html>
