@@ -181,6 +181,38 @@
   .trend-up { background: rgba(34,197,94,0.15); color: var(--green); }
   .trend-stable { background: rgba(139,144,167,0.15); color: var(--muted); }
 
+  /* Snapshot nav */
+  .snapshot-nav { display: flex; align-items: center; gap: 6px; }
+  .snap-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--text); width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 14px; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+  .snap-btn:hover:not(:disabled) { background: var(--accent); }
+  .snap-btn:disabled { opacity: 0.3; cursor: default; }
+  .snap-label { font-size: 12px; color: var(--muted); min-width: 120px; text-align: center; }
+
+  /* What's New panel */
+  .whats-new-panel { margin-bottom: 28px; }
+  .whats-new-header { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .wn-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; }
+  @media (max-width: 1000px) { .wn-grid { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 600px) { .wn-grid { grid-template-columns: 1fr; } }
+  .wn-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; position: relative; overflow: hidden; }
+  .wn-card.has-changes { border-color: rgba(245,158,11,0.5); }
+  .wn-card.no-changes { border-color: var(--border); opacity: 0.7; }
+  .wn-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; flex-shrink: 0; }
+  .wn-name { font-weight: 700; font-size: 14px; margin-bottom: 10px; display: flex; align-items: center; }
+  .wn-item { font-size: 12px; padding: 6px 10px; border-radius: 6px; margin-bottom: 6px; line-height: 1.5; }
+  .wn-item.new-msg { background: rgba(79,124,248,0.12); border-left: 3px solid var(--accent); }
+  .wn-item.changed { background: rgba(245,158,11,0.1); border-left: 3px solid var(--yellow); }
+  .wn-item.focus { background: rgba(34,197,94,0.08); border-left: 3px solid var(--green); }
+  .wn-item .wn-cat { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); display: block; margin-bottom: 2px; }
+  .wn-upload-prompt { background: var(--surface); border: 1px dashed var(--border); border-radius: 10px; padding: 20px 24px; display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .wn-upload-prompt p { font-size: 13px; color: var(--muted); margin: 0; }
+  .wn-upload-prompt strong { color: var(--text); }
+  .wn-upload-prompt .wn-upload-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+
+  /* Inline change highlight on any card */
+  .changed-field { background: rgba(245,158,11,0.1); border-radius: 4px; padding: 0 4px; color: var(--yellow); }
+  .new-field { background: rgba(79,124,248,0.12); border-radius: 4px; padding: 0 4px; color: #8fb4ff; }
+
   /* Digest summary strip */
   .digest-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; margin-bottom: 28px; }
   @media (max-width: 800px) { .digest-strip { grid-template-columns: 1fr; } }
@@ -221,10 +253,14 @@
 <div class="header">
   <h1>Webware <span>/ Competitor Intelligence</span></h1>
   <div class="header-meta">
-    <div class="badge updated" id="update-badge">Last updated: Jun 2, 2026</div>
-    <div class="badge" id="version-badge">v1 — Baseline</div>
+    <div class="badge updated" id="update-badge">Baseline — Jun 2026</div>
+    <div class="snapshot-nav" id="snapshot-nav">
+      <button class="snap-btn" id="snap-prev" onclick="navSnapshot(-1)" disabled title="Previous snapshot">‹</button>
+      <span class="snap-label" id="snap-label">v1 — Baseline</span>
+      <button class="snap-btn" id="snap-next" onclick="navSnapshot(1)" disabled title="Next snapshot">›</button>
+    </div>
     <input type="file" id="file-input" accept=".pdf,.csv,.json">
-    <button class="upload-btn" onclick="document.getElementById('file-input').click()">↑ Upload CSV / PDF</button>
+    <button class="upload-btn" onclick="document.getElementById('file-input').click()">↑ Upload Competely CSV</button>
   </div>
 </div>
 
@@ -247,27 +283,16 @@
 
   <!-- OVERVIEW TAB -->
   <div class="tab-panel active" id="tab-overview">
-    <div class="diff-banner">
-      <span>📊</span>
-      <div>
-        <strong>Baseline Analysis — Jun 2, 2026</strong>
-        <p>Upload a Competely.ai CSV export to auto-populate the <strong>↕ What Changed</strong> tab with period-over-period analysis. PDF uploads also supported.</p>
-      </div>
+    <!-- What's New — shown after first CSV upload, upload prompt shown before -->
+    <div class="wn-upload-prompt" id="wn-upload-prompt">
+      <div style="font-size:28px">📂</div>
+      <p><strong>Upload your Competely.ai export to populate this dashboard.</strong><br>Go to Competely.ai → your analysis → Download → CSV. Each upload becomes a new snapshot you can navigate back to.</p>
+      <button class="wn-upload-btn" onclick="document.getElementById('file-input').click()">↑ Upload CSV</button>
     </div>
 
-    <div class="digest-strip">
-      <div class="digest-card">
-        <div class="digest-label">Who is winning attention</div>
-        <p>DocuSign leads on reach via CEO personal voice. Box owns the "AI-first" narrative. DocuWare holds its partner community tightest.</p>
-      </div>
-      <div class="digest-card">
-        <div class="digest-label">Where the gap is</div>
-        <p>No competitor is owning <strong>data governance</strong> or <strong>compliance automation</strong> messaging. All four are chasing the same AI positioning. This is Webware's opening.</p>
-      </div>
-      <div class="digest-card">
-        <div class="digest-label">What to watch next</div>
-        <p>M-Files Aino AI rollout, DocuWare pricing model shift, Box enterprise expansion into EU markets. Upload next Competely.ai export to track movement.</p>
-      </div>
+    <div class="whats-new-panel" id="whats-new-panel" style="display:none">
+      <div class="whats-new-header">What's new this period — per competitor</div>
+      <div class="wn-grid" id="wn-grid"></div>
     </div>
 
     <div class="section-title">4 Global Competitors Tracked</div>
@@ -2081,105 +2106,227 @@ function switchTab(id) {
   event.target.classList.add('active');
 }
 
-// Upload handler
+// ── Snapshot storage ──────────────────────────────────────────────────────────
+const STORAGE_KEY = 'webware_competitor_snapshots';
+let snapshots = [];   // [{date, label, filename, competitors: {Name: {Category: value}}}]
+let snapIdx = 0;      // which snapshot we're viewing (0 = oldest, last = newest)
+
+function loadSnapshots() {
+  try {
+    snapshots = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  } catch(e) { snapshots = []; }
+  if (snapshots.length) {
+    snapIdx = snapshots.length - 1;
+    renderSnapshot(snapIdx);
+  }
+}
+
+function saveSnapshot(snap) {
+  snapshots.push(snap);
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshots)); } catch(e) {}
+  snapIdx = snapshots.length - 1;
+  renderSnapshot(snapIdx);
+}
+
+function navSnapshot(dir) {
+  const next = snapIdx + dir;
+  if (next < 0 || next >= snapshots.length) return;
+  snapIdx = next;
+  renderSnapshot(snapIdx);
+}
+
+// ── Render a snapshot onto the dashboard ─────────────────────────────────────
+function renderSnapshot(idx) {
+  const snap = snapshots[idx];
+  const prev = idx > 0 ? snapshots[idx - 1] : null;
+
+  // Header badges
+  document.getElementById('update-badge').textContent = snap.date;
+  document.getElementById('snap-label').textContent = 'v' + (idx + 2) + ' — ' + snap.label;
+  document.getElementById('snap-prev').disabled = idx === 0;
+  document.getElementById('snap-next').disabled = idx === snapshots.length - 1;
+
+  // Show What's New panel, hide upload prompt
+  document.getElementById('wn-upload-prompt').style.display = 'none';
+  document.getElementById('whats-new-panel').style.display = 'block';
+
+  // Render What's New cards
+  renderWhatsNew(snap, prev);
+
+  // Update the Changes tab manual cards to reflect new data
+  updateChangesTab(snap, prev);
+}
+
+// Company dot colours
+const COMP_COLORS = {
+  docuware: '#4d9fff', mfiles: '#b47ef5', box: '#5ba3ff', docusign: '#4ade80',
+};
+function compColor(name) {
+  const n = name.toLowerCase();
+  if (n.includes('docuware')) return '#4d9fff';
+  if (n.includes('m-files') || n.includes('mfiles')) return '#b47ef5';
+  if (n.includes('box')) return '#5ba3ff';
+  if (n.includes('docusign')) return '#4ade80';
+  return '#8b90a7';
+}
+
+function renderWhatsNew(snap, prev) {
+  const grid = document.getElementById('wn-grid');
+  const competitors = Object.keys(snap.competitors);
+  let html = '';
+
+  competitors.forEach(name => {
+    const cur = snap.competitors[name];
+    const old = prev ? prev.competitors[name] : null;
+    const color = compColor(name);
+
+    // Find changed / new fields
+    const items = [];
+    Object.entries(cur).forEach(([cat, val]) => {
+      if (!val || val === '—') return;
+      if (!old) {
+        items.push({ cat, val, type: 'new-msg' });
+      } else if (!old[cat] || old[cat].trim() !== val.trim()) {
+        items.push({ cat, val, type: 'changed' });
+      } else {
+        items.push({ cat, val, type: 'focus' });
+      }
+    });
+
+    const hasChanges = items.some(i => i.type === 'changed' || i.type === 'new-msg');
+    html += `<div class="wn-card ${hasChanges ? 'has-changes' : 'no-changes'}">`;
+    html += `<div class="wn-name"><span class="wn-dot" style="background:${color}"></span>${name}</div>`;
+
+    if (!items.length) {
+      html += `<div style="color:var(--muted);font-size:13px">No data in this export</div>`;
+    } else {
+      // Show changed first, then rest (max 6 total)
+      const sorted = [...items.filter(i => i.type !== 'focus'), ...items.filter(i => i.type === 'focus')];
+      sorted.slice(0, 5).forEach(item => {
+        html += `<div class="wn-item ${item.type}">`;
+        html += `<span class="wn-cat">${item.cat}</span>`;
+        html += truncate(item.val, 120);
+        html += `</div>`;
+      });
+      if (sorted.length > 5) html += `<div style="color:var(--muted);font-size:12px;margin-top:6px">+${sorted.length - 5} more fields</div>`;
+    }
+    html += `</div>`;
+  });
+
+  grid.innerHTML = html || '<p style="color:var(--muted)">No competitor data found in this snapshot.</p>';
+}
+
+function updateChangesTab(snap, prev) {
+  // Refresh the CSV results section with the full data table
+  const out = document.getElementById('csv-changes-output');
+  if (!out) return;
+  document.getElementById('csv-results').style.display = 'block';
+  document.getElementById('csv-drop-zone').classList.add('has-data');
+  document.getElementById('csv-period-title').textContent = snap.filename;
+  document.getElementById('csv-period-sub').textContent = snap.date + (prev ? ' · comparing vs ' + prev.date : ' · baseline — no previous snapshot');
+  document.getElementById('csv-curr-label').textContent = 'Current: ' + snap.date;
+  document.getElementById('csv-prev-label').textContent = prev ? 'Previous: ' + prev.date : 'No previous';
+
+  const competitors = Object.keys(snap.competitors);
+  let html = '<div class="grid-2">';
+
+  competitors.forEach(name => {
+    const cur = snap.competitors[name];
+    const old = prev ? prev.competitors[name] : null;
+    const color = compColor(name);
+
+    html += `<div class="card"><div class="card-header"><div class="company-dot" style="background:${color}"></div><h3>${name}</h3></div>`;
+
+    Object.entries(cur).forEach(([cat, val]) => {
+      if (!val || val === '—') return;
+      const isChanged = old && old[cat] && old[cat].trim() !== val.trim();
+      const isNew = !old || !old[cat];
+      let cls = 'change-neutral';
+      let prefix = '';
+      if (isNew) { cls = 'change-new'; prefix = '<span style="color:var(--accent);font-size:10px;font-weight:700;text-transform:uppercase;margin-right:6px">NEW</span>'; }
+      else if (isChanged) { cls = 'change-up'; prefix = '<span style="color:var(--yellow);font-size:10px;font-weight:700;text-transform:uppercase;margin-right:6px">CHANGED</span>'; }
+      html += `<div class="${cls}"><strong style="font-size:11px;display:block;margin-bottom:3px;color:var(--muted)">${cat}</strong>${prefix}${truncate(val, 200)}</div>`;
+    });
+
+    html += '</div>';
+  });
+
+  html += '</div>';
+  out.innerHTML = html;
+}
+
+// ── CSV parser ────────────────────────────────────────────────────────────────
+function parseRow(line) {
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQ = !inQ; }
+    else if (ch === ',' && !inQ) { result.push(cur.trim()); cur = ''; }
+    else { cur += ch; }
+  }
+  result.push(cur.trim());
+  return result;
+}
+
+function parseCompetelyCSV(text, filename) {
+  const lines = text.trim().split(/\r?\n/).filter(l => l.trim());
+  if (lines.length < 2) return null;
+
+  const headers = parseRow(lines[0]);
+  // First column is the category name; remaining are competitor names
+  const competitorNames = headers.slice(1).map(h => h.replace(/^"|"$/g, '').trim()).filter(Boolean);
+
+  const competitors = {};
+  competitorNames.forEach(n => { competitors[n] = {}; });
+
+  lines.slice(1).forEach(line => {
+    const row = parseRow(line);
+    const category = (row[0] || '').replace(/^"|"$/g, '').trim();
+    if (!category) return;
+    competitorNames.forEach((name, i) => {
+      const val = (row[i + 1] || '').replace(/^"|"$/g, '').trim();
+      if (val) competitors[name][category] = val;
+    });
+  });
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  const label = filename.replace(/\.(csv|pdf|json)$/i, '').replace(/[-_]/g, ' ').slice(0, 30);
+
+  return { date: dateStr, label, filename, competitors };
+}
+
+function truncate(str, max) {
+  if (!str) return '';
+  return str.length > max ? str.slice(0, max) + '…' : str;
+}
+
+// ── Upload handler ────────────────────────────────────────────────────────────
 document.getElementById('file-input').addEventListener('change', function(e) {
   const file = e.target.files[0];
   if (!file) return;
-  const now = new Date();
-  const dateStr = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  document.getElementById('update-badge').textContent = 'Last updated: ' + dateStr;
+  this.value = ''; // allow re-uploading same file
 
-  const currentVersion = document.getElementById('version-badge').textContent;
-  const vMatch = currentVersion.match(/v(\d+)/);
-  const newV = vMatch ? parseInt(vMatch[1]) + 1 : 2;
-  const baseName = file.name.replace(/\.(pdf|csv|json)$/i, '');
-  document.getElementById('version-badge').textContent = 'v' + newV + ' — ' + baseName;
-
-  const banner = document.querySelector('.diff-banner');
-
-  if (file.name.toLowerCase().endsWith('.csv')) {
-    const reader = new FileReader();
-    reader.onload = function(ev) {
-      parseCompetelyCSV(ev.target.result, file.name, dateStr);
-    };
-    reader.readAsText(file);
-    banner.innerHTML = `<span>✅</span><div><strong>CSV loaded: ${file.name}</strong><p>Go to <strong>↕ What Changed</strong> tab to see the parsed analysis.</p></div>`;
-  } else {
-    banner.innerHTML = `<span>🔄</span><div><strong>New report loaded: ${file.name}</strong><p>For automatic change tracking, export a CSV from Competely.ai and upload that instead. Go to <strong>↕ What Changed</strong> for manual period comparison.</p></div>`;
+  if (!file.name.toLowerCase().endsWith('.csv')) {
+    alert('Please upload a CSV file exported from Competely.ai. PDF uploads are noted but don\'t populate the dashboard automatically.');
+    return;
   }
+
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    const snap = parseCompetelyCSV(ev.target.result, file.name);
+    if (!snap || !Object.keys(snap.competitors).length) {
+      alert('Could not read competitor data from this CSV. Make sure it\'s a Competely.ai export with competitor names as column headers.');
+      return;
+    }
+    saveSnapshot(snap);
+  };
+  reader.readAsText(file);
 });
 
-function parseCompetelyCSV(text, filename, dateStr) {
-  const lines = text.trim().split('\n');
-  if (lines.length < 2) return;
-
-  // Parse CSV respecting quoted fields
-  function parseRow(line) {
-    const result = [];
-    let cur = '', inQuotes = false;
-    for (let i = 0; i < line.length; i++) {
-      const ch = line[i];
-      if (ch === '"') { inQuotes = !inQuotes; }
-      else if (ch === ',' && !inQuotes) { result.push(cur.trim()); cur = ''; }
-      else { cur += ch; }
-    }
-    result.push(cur.trim());
-    return result;
-  }
-
-  const headers = parseRow(lines[0]);
-  const rows = lines.slice(1).map(parseRow);
-
-  // Update UI
-  document.getElementById('csv-drop-zone').classList.add('has-data');
-  document.getElementById('csv-results').style.display = 'block';
-  document.getElementById('csv-period-title').textContent = 'Imported: ' + filename;
-  document.getElementById('csv-period-sub').textContent = 'Uploaded ' + dateStr + ' · ' + (rows.length) + ' rows · ' + headers.length + ' columns detected';
-  document.getElementById('csv-curr-label').textContent = 'Current: ' + dateStr;
-
-  // Render table
-  const out = document.getElementById('csv-changes-output');
-  const competitors = headers.slice(1); // first col is usually category/field name
-
-  let html = '<div class="table-wrap" style="margin-bottom:24px"><table class="csv-table"><thead><tr>';
-  headers.forEach(h => { html += `<th>${h}</th>`; });
-  html += '</tr></thead><tbody>';
-
-  rows.forEach(row => {
-    if (row.every(c => !c)) return; // skip blank rows
-    html += '<tr>';
-    row.forEach((cell, i) => {
-      const style = i === 0 ? 'font-weight:600;color:var(--text);min-width:160px' : 'color:var(--muted)';
-      html += `<td style="${style}">${cell || '—'}</td>`;
-    });
-    html += '</tr>';
-  });
-
-  html += '</tbody></table></div>';
-
-  // Summary of what looks different across competitors
-  html += '<h3 style="margin-bottom:14px">Detected Column Summary</h3>';
-  html += '<div class="grid-2">';
-  competitors.forEach((comp, ci) => {
-    const colIdx = ci + 1;
-    const values = rows.map(r => r[colIdx]).filter(v => v && v !== '—');
-    if (!values.length) return;
-    html += `<div class="card"><h3 style="margin-bottom:12px">${comp}</h3>`;
-    values.slice(0, 6).forEach(v => {
-      html += `<div class="change-neutral" style="margin-bottom:6px">${v}</div>`;
-    });
-    if (values.length > 6) html += `<p style="color:var(--muted);font-size:12px;margin-top:8px">+ ${values.length - 6} more rows</p>`;
-    html += '</div>';
-  });
-  html += '</div>';
-
-  out.innerHTML = html;
-
-  // Auto-switch to changes tab
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-  document.getElementById('tab-changes').classList.add('active');
-}
+// ── Init ──────────────────────────────────────────────────────────────────────
+loadSnapshots();
 </script>
 </body>
 </html>
