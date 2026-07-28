@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip install *)",
+      "Bash(pip3 install *)",
+      "Bash(python3 -c ' *)",
+      "Bash(curl -s http://localhost:5000/api/news)",
+      "Bash(pkill -f \"python3 app.py\")",
+      "Bash(python3 app.py)",
+      "Bash(curl -s -o /dev/null -w \"%{http_code}\" http://localhost:5001/)",
+      "Bash(gh --version)",
+      "Bash(git --version)",
+      "Bash(npm --version)",
+      "mcp__Claude_Preview__preview_start",
+      "Bash(npx --version)",
+      "WebFetch(domain:www.capterra.com)",
+      "WebSearch",
+      "WebFetch(domain:www.g2.com)",
+      "WebFetch(domain:www.softwareadvice.com)",
+      "WebFetch(domain:www.linkedin.com)",
+      "WebFetch(domain:industryanalysts.com)",
+      "WebFetch(domain:www.prnewswire.com)"
+    ]
+  }
+}
