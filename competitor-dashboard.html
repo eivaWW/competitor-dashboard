@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Webware — Competitor Intelligence Dashboard</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #1a1d27;
+    --surface2: #22263a;
+    --border: #2e3348;
+    --accent: #4f7cf8;
+    --accent2: #7c4dff;
+    --text: #e8eaf0;
+    --muted: #8b90a7;
+    --green: #22c55e;
+    --yellow: #f59e0b;
+    --red: #ef4444;
+    --docuware: #0052cc;
+    --mfiles: #6c35a8;
+    --box: #0061d5;
+    --docusign: #1a6b44;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 14px; line-height: 1.6; }
+
+  /* Header */
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 32px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .header h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.3px; }
+  .header h1 span { color: var(--accent); }
+  .header-meta { display: flex; align-items: center; gap: 16px; }
+  .badge { background: var(--surface2); border: 1px solid var(--border); padding: 4px 12px; border-radius: 20px; font-size: 12px; color: var(--muted); }
+  .badge.updated { color: var(--green); border-color: var(--green); }
+  .upload-btn { background: var(--accent); color: #fff; border: none; padding: 8px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: opacity 0.2s; }
+  .upload-btn:hover { opacity: 0.85; }
+  #file-input { display: none; }
+
+  /* Nav */
+  .nav { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; display: flex; gap: 4px; overflow-x: auto; }
+  .nav-btn { background: none; border: none; color: var(--muted); padding: 14px 18px; cursor: pointer; font-size: 14px; font-weight: 500; border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; }
+  .nav-btn:hover { color: var(--text); }
+  .nav-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Layout */
+  .main { padding: 32px; max-width: 1400px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Company pills */
+  .company-colors { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+  .company-pill { padding: 6px 16px; border-radius: 20px; font-size: 12px; font-weight: 700; letter-spacing: 0.5px; }
+  .pill-docuware { background: rgba(0,82,204,0.2); color: #4d9fff; border: 1px solid rgba(0,82,204,0.4); }
+  .pill-mfiles { background: rgba(108,53,168,0.2); color: #b47ef5; border: 1px solid rgba(108,53,168,0.4); }
+  .pill-box { background: rgba(0,97,213,0.2); color: #5ba3ff; border: 1px solid rgba(0,97,213,0.4); }
+  .pill-docusign { background: rgba(26,107,68,0.2); color: #4ade80; border: 1px solid rgba(26,107,68,0.4); }
+
+  /* Grid */
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 1100px) { .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 700px) { .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+
+  /* Cards */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .company-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .dot-docuware { background: #4d9fff; }
+  .dot-mfiles { background: #b47ef5; }
+  .dot-box { background: #5ba3ff; }
+  .dot-docusign { background: #4ade80; }
+  .card h3 { font-size: 15px; font-weight: 700; }
+  .card .tagline { color: var(--muted); font-size: 12px; margin-bottom: 14px; font-style: italic; }
+  .section-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; margin-top: 14px; }
+  .card p { color: var(--muted); font-size: 13px; line-height: 1.6; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .tag { background: var(--surface2); border: 1px solid var(--border); padding: 3px 10px; border-radius: 4px; font-size: 11px; color: var(--text); }
+  .tag.highlight { background: rgba(79,124,248,0.15); border-color: rgba(79,124,248,0.4); color: #8fb4ff; }
+
+  /* Section titles */
+  .section-title { font-size: 20px; font-weight: 700; margin-bottom: 6px; }
+  .section-sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+  /* Pricing table */
+  .pricing-table { width: 100%; border-collapse: collapse; }
+  .pricing-table th, .pricing-table td { padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+  .pricing-table th { background: var(--surface2); font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+  .pricing-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .price-tag { font-size: 18px; font-weight: 700; color: var(--accent); }
+  .price-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .check { color: var(--green); font-size: 16px; }
+  .dash { color: var(--border); font-size: 16px; }
+
+  /* Feature matrix */
+  .feature-matrix { width: 100%; border-collapse: collapse; }
+  .feature-matrix th, .feature-matrix td { padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: 13px; }
+  .feature-matrix th { background: var(--surface2); font-size: 11px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--muted); }
+  .feature-matrix td:first-child { font-weight: 600; color: var(--text); width: 220px; }
+  .feature-matrix td { color: var(--muted); }
+  .feature-matrix tr:hover td { background: rgba(255,255,255,0.02); }
+  .yes { color: var(--green); font-weight: 700; font-size: 16px; }
+  .no { color: var(--red); font-size: 16px; }
+  .partial { color: var(--yellow); font-size: 16px; }
+
+  /* Venn */
+  .venn-container { display: flex; gap: 32px; align-items: flex-start; flex-wrap: wrap; }
+  .venn-svg { flex: 1; min-width: 360px; }
+  .venn-legend { flex: 1; min-width: 280px; }
+  .venn-legend h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .legend-item { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+  .legend-item strong { display: block; font-size: 13px; margin-bottom: 4px; }
+  .legend-item ul { padding-left: 16px; color: var(--muted); font-size: 12px; }
+  .legend-item li { margin-bottom: 2px; }
+
+  /* Sentiment */
+  .review-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .score-row { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .score-circle { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; flex-shrink: 0; }
+  .score-4-5 { background: rgba(34,197,94,0.15); color: var(--green); border: 2px solid var(--green); }
+  .score-4-4 { background: rgba(245,158,11,0.15); color: var(--yellow); border: 2px solid var(--yellow); }
+  .score-85 { background: rgba(245,158,11,0.15); color: var(--yellow); border: 2px solid var(--yellow); }
+  .score-95 { background: rgba(34,197,94,0.15); color: var(--green); border: 2px solid var(--green); }
+  .score-meta strong { display: block; font-size: 15px; }
+  .score-meta span { color: var(--muted); font-size: 12px; }
+  .praise { background: rgba(34,197,94,0.06); border-left: 3px solid var(--green); padding: 10px 14px; border-radius: 4px; font-size: 12px; color: var(--text); margin-bottom: 8px; line-height: 1.6; }
+  .complaint { background: rgba(239,68,68,0.06); border-left: 3px solid var(--red); padding: 10px 14px; border-radius: 4px; font-size: 12px; color: var(--text); margin-bottom: 8px; line-height: 1.6; }
+
+  /* Marketing */
+  .channel-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+  @media (max-width: 1000px) { .channel-grid { grid-template-columns: repeat(2, 1fr); } }
+  .channel-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .channel-card h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .channel-card ul { list-style: none; padding: 0; }
+  .channel-card li { font-size: 12px; color: var(--muted); padding: 4px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; }
+  .channel-card li:last-child { border-bottom: none; }
+  .channel-card li::before { content: '→'; color: var(--accent); }
+
+  /* SWOT */
+  .swot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .swot-q { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.25); border-radius: 10px; padding: 14px; }
+  .swot-w { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); border-radius: 10px; padding: 14px; }
+  .swot-o { background: rgba(79,124,248,0.08); border: 1px solid rgba(79,124,248,0.25); border-radius: 10px; padding: 14px; }
+  .swot-t { background: rgba(245,158,11,0.08); border: 1px solid rgba(245,158,11,0.25); border-radius: 10px; padding: 14px; }
+  .swot-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
+  .swot-q .swot-label { color: var(--green); }
+  .swot-w .swot-label { color: var(--red); }
+  .swot-o .swot-label { color: var(--accent); }
+  .swot-t .swot-label { color: var(--yellow); }
+  .swot-q ul, .swot-w ul, .swot-o ul, .swot-t ul { padding-left: 14px; font-size: 12px; color: var(--text); }
+  .swot-q li, .swot-w li, .swot-o li, .swot-t li { margin-bottom: 4px; line-height: 1.5; }
+
+  /* Diff tracker */
+  .diff-banner { background: rgba(79,124,248,0.1); border: 1px solid rgba(79,124,248,0.3); border-radius: 10px; padding: 14px 18px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
+  .diff-banner span { font-size: 24px; }
+  .diff-banner p { font-size: 13px; color: var(--muted); }
+  .diff-banner strong { color: var(--text); }
+
+  /* Stats row */
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+  @media (max-width: 800px) { .stats-row { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .stat-card .stat-num { font-size: 28px; font-weight: 800; }
+  .stat-card .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-card .stat-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  /* Tooltip */
+  [title] { cursor: help; border-bottom: 1px dashed var(--muted); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--surface); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* Table wrapper */
+  .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  .table-wrap table { min-width: 700px; }
+
+  /* Trend badge */
+  .trend { font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+  .trend-up { background: rgba(34,197,94,0.15); color: var(--green); }
+  .trend-stable { background: rgba(139,144,167,0.15); color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Webware <span>/ Competitor Intelligence</span></h1>
+  <div class="header-meta">
+    <div class="badge updated" id="update-badge">Last updated: Jun 2, 2026</div>
+    <div class="badge" id="version-badge">v1 — Baseline</div>
+    <input type="file" id="file-input" accept=".pdf,.json">
+    <button class="upload-btn" onclick="document.getElementById('file-input').click()">↑ Upload New Report</button>
+  </div>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="switchTab('overview')">Overview</button>
+  <button class="nav-btn" onclick="switchTab('messaging')">Messaging & Email</button>
+  <button class="nav-btn" onclick="switchTab('features')">Features</button>
+  <button class="nav-btn" onclick="switchTab('marketing')">Marketing & PR</button>
+  <button class="nav-btn" onclick="switchTab('pricing')">Pricing</button>
+  <button class="nav-btn" onclick="switchTab('sentiment')">Reviews & Sentiment</button>
+  <button class="nav-btn" onclick="switchTab('venn')">Competitive Map</button>
+  <button class="nav-btn" onclick="switchTab('swot')">SWOT</button>
+  <button class="nav-btn" onclick="switchTab('patterns')" style="color:#f59e0b;font-weight:700">★ Review Patterns</button>
+  <button class="nav-btn" onclick="switchTab('linkedin')" style="color:#0a66c2;font-weight:700">in LinkedIn</button>
+</nav>
+
+<div class="main">
+
+  <!-- OVERVIEW TAB -->
+  <div class="tab-panel active" id="tab-overview">
+    <div class="diff-banner">
+      <span>📊</span>
+      <div>
+        <strong>Baseline Analysis — Jun 2, 2026</strong>
+        <p>Upload a new PDF report to automatically track changes and highlight what shifted since this snapshot.</p>
+      </div>
+    </div>
+
+    <div class="section-title">4 Competitors Tracked</div>
+    <div class="section-sub">DocuWare · M-Files · Box · DocuSign — all operating in the Document Management & Workflow Automation space</div>
+
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num" style="color:#4d9fff">5,000</div>
+        <div class="stat-label">DocuWare Paying Customers</div>
+        <div class="stat-sub">47K LinkedIn followers</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#b47ef5">6,000+</div>
+        <div class="stat-label">M-Files Organisations</div>
+        <div class="stat-sub">94% retention rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#5ba3ff">69,000</div>
+        <div class="stat-label">Box Paying Customers</div>
+        <div class="stat-sub">69% of Fortune 500</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num" style="color:#4ade80">1.7M</div>
+        <div class="stat-label">DocuSign Customers</div>
+        <div class="stat-sub">$1.3B raised · $3B valuation</div>
+      </div>
+    </div>
+
+    <div class="company-colors">
+      <span class="company-pill pill-docuware">● DocuWare</span>
+      <span class="company-pill pill-mfiles">● M-Files</span>
+      <span class="company-pill pill-box">● Box</span>
+      <span class="company-pill pill-docusign">● DocuSign</span>
+    </div>
+
+    <div class="grid-4">
+      <!-- DocuWare -->
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare</h3></div>
+        <div class="tagline">"Intelligent document management and workflow automation"</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Challenger in the 2026 Gartner Magic Quadrant. Targets SMEs to large corporations seeking to digitise processes without heavy IT resources.</p>
+        <div class="section-label">Founded / HQ</div>
+        <p>1988 · Germering, Bavaria, Germany</p>
+        <div class="section-label">Revenue Est.</div>
+        <p style="color:var(--accent);font-weight:700;">$1M ARR</p>
+        <div class="section-label">Key Differentiators</div>
+        <div class="tag-list">
+          <span class="tag highlight">IDP (Invoice Processing)</span>
+          <span class="tag">Transparent Licensing</span>
+          <span class="tag">Strong Governance</span>
+          <span class="tag">SAP Integration</span>
+        </div>
+      </div>
+      <!-- M-Files -->
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files</h3></div>
+        <div class="tagline">"Put context-first document management to work."</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Metadata-driven architecture that connects documents to the work they support. Leader in IDC MarketScape and Nucleus Research.</p>
+        <div class="section-label">Founded / HQ</div>
+        <p>2002 · Tampere, Finland</p>
+        <div class="section-label">Revenue Est.</div>
+        <p style="color:var(--accent);font-weight:700;">$100M ARR</p>
+        <div class="section-label">Key Differentiators</div>
+        <div class="tag-list">
+          <span class="tag highlight">Metadata-driven (no folders)</span>
+          <span class="tag">M-Files Aino GenAI</span>
+          <span class="tag">294% ROI (Forrester)</span>
+          <span class="tag">MS 365 Deep Integration</span>
+        </div>
+      </div>
+      <!-- Box -->
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-box"></div><h3>Box</h3></div>
+        <div class="tagline">"Powering how the world works together"</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Leader in 2026 Gartner Magic Quadrant. Enterprise-grade cloud content platform with AI capabilities and FedRAMP compliance.</p>
+        <div class="section-label">Founded / HQ</div>
+        <p>2005 · Redwood City, CA, USA</p>
+        <div class="section-label">Revenue Est.</div>
+        <p style="color:var(--accent);font-weight:700;">$1.2B ARR</p>
+        <div class="section-label">Key Differentiators</div>
+        <div class="tag-list">
+          <span class="tag highlight">Fortune 500 trusted (69%)</span>
+          <span class="tag">Box AI / Box Relay</span>
+          <span class="tag">FedRAMP + SOC 1/2/3</span>
+          <span class="tag">Unlimited Storage</span>
+        </div>
+      </div>
+      <!-- DocuSign -->
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign</h3></div>
+        <div class="tagline">"The #1 in Electronic Signature and Intelligent Agreement Management"</div>
+        <div class="section-label">Core Positioning</div>
+        <p>Market leader in e-signatures with 99.99% uptime. Expanding into full intelligent agreement lifecycle management (IAM platform).</p>
+        <div class="section-label">Founded / HQ</div>
+        <p>2003 · San Francisco, CA, USA</p>
+        <div class="section-label">Funding</div>
+        <p style="color:var(--accent);font-weight:700;">$1.3B raised · $3B valuation</p>
+        <div class="section-label">Key Differentiators</div>
+        <div class="tag-list">
+          <span class="tag highlight">Market leader e-signature</span>
+          <span class="tag">1.7M customers</span>
+          <span class="tag">99.99% uptime SLA</span>
+          <span class="tag">Salesforce + SAP integration</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MESSAGING TAB -->
+  <div class="tab-panel" id="tab-messaging">
+    <div class="section-title">Messaging & Email Voice</div>
+    <div class="section-sub">How each competitor positions itself in communications, marketing emails, and brand promise</div>
+
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare</h3></div>
+        <div class="section-label">Tagline</div>
+        <p style="font-weight:600;color:var(--text)">Intelligent document management and workflow automation</p>
+        <div class="section-label">Tone of Voice</div>
+        <p>Professional yet approachable. Emphasises innovation, efficiency, and customer empowerment.</p>
+        <div class="section-label">Core Message</div>
+        <p>Automation, efficiency, and security in document management. Highlights customer success stories and transformative AI in workflows.</p>
+        <div class="section-label">Email / Outreach Angle</div>
+        <p style="font-style:italic;color:var(--muted);">"Work smarter: anywhere, anytime with secure automated workflows and simplified document management for today's businesses. Say goodbye to manual tasks."</p>
+        <div class="section-label">Brand Promise</div>
+        <p>Committed to innovative document management solutions that empower organisations to work more efficiently and securely.</p>
+        <div class="section-label">Tagline Variations</div>
+        <div class="tag-list">
+          <span class="tag">Work smarter: anywhere, anytime</span>
+          <span class="tag">Say goodbye to manual tasks</span>
+          <span class="tag">Secure automated workflows</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files</h3></div>
+        <div class="section-label">Tagline</div>
+        <p style="font-weight:600;color:var(--text)">Put context-first document management to work.</p>
+        <div class="section-label">Tone of Voice</div>
+        <p>Professional, informative, and supportive. Aims to empower users with knowledge and confidence.</p>
+        <div class="section-label">Core Message</div>
+        <p>Context-driven document management — emphasising efficiency, security, and the integration of AI to enhance user experience.</p>
+        <div class="section-label">Email / Outreach Angle</div>
+        <p style="font-style:italic;color:var(--muted);">"Unlock Your AI Potential. Supercharge Microsoft 365. Trusted by 6,000+ organisations worldwide."</p>
+        <div class="section-label">Brand Promise</div>
+        <p>Context-first document management that enhances efficiency, compliance, and collaboration for organisations of all sizes.</p>
+        <div class="section-label">Tagline Variations</div>
+        <div class="tag-list">
+          <span class="tag">Unlock Your AI Potential</span>
+          <span class="tag">Supercharge Microsoft 365</span>
+          <span class="tag">Trusted by 6,000+ orgs</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-box"></div><h3>Box</h3></div>
+        <div class="section-label">Tagline</div>
+        <p style="font-weight:600;color:var(--text)">Intelligent Content Management</p>
+        <div class="section-label">Tone of Voice</div>
+        <p>Professional, informative, and supportive. Empowers users with knowledge and tools to enhance collaboration.</p>
+        <div class="section-label">Core Message</div>
+        <p>Intelligent content management emphasising security, collaboration, and AI integration to enhance productivity and streamline workflows.</p>
+        <div class="section-label">Email / Outreach Angle</div>
+        <p style="font-style:italic;color:var(--muted);">"Secure, AI-Powered Content Management, Workflow & Collaboration. Work smarter, faster, and more securely — with intelligence built in."</p>
+        <div class="section-label">Brand Promise</div>
+        <p>Secure, user-friendly platform that empowers organisations to manage content effectively and collaborate seamlessly.</p>
+        <div class="section-label">Tagline Variations</div>
+        <div class="tag-list">
+          <span class="tag">Secure, AI-Powered Content Mgmt</span>
+          <span class="tag">Work smarter, faster, securely</span>
+          <span class="tag">Intelligence built in</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign</h3></div>
+        <div class="section-label">Tagline</div>
+        <p style="font-weight:600;color:var(--text)">The #1 eSignature Solution</p>
+        <div class="section-label">Tone of Voice</div>
+        <p>Professional, confident, and customer-centric. Focuses on benefits of efficiency, security, and ease of use.</p>
+        <div class="section-label">Core Message</div>
+        <p>Leadership in e-signature market. Innovative features, customer trust, and commitment to security and compliance.</p>
+        <div class="section-label">Email / Outreach Angle</div>
+        <p style="font-style:italic;color:var(--muted);">"The market leader, trusted by 1.7 million customers. Leading the future of intelligent agreement management."</p>
+        <div class="section-label">Brand Promise</div>
+        <p>Secure, efficient, and user-friendly platform for managing agreements, ensuring compliance, and enhancing customer satisfaction.</p>
+        <div class="section-label">Tagline Variations</div>
+        <div class="tag-list">
+          <span class="tag">Trusted by 1.7M customers</span>
+          <span class="tag">Leading intelligent agreement mgmt</span>
+          <span class="tag">AI-powered agreement platform</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Unique Value Proposition Comparison</div>
+    <div class="section-sub">What each company leads with in their sales pitch</div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>UVP</th>
+            <th>Who It Targets</th>
+            <th>Primary Fear Addressed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="company-pill pill-docuware">DocuWare</span></td>
+            <td>Streamline document management + automate workflows — no heavy IT needed</td>
+            <td>Finance, HR, SME ops teams</td>
+            <td>Wasted time on manual document hunting and paper processes</td>
+          </tr>
+          <tr>
+            <td><span class="company-pill pill-mfiles">M-Files</span></td>
+            <td>Connects documents to the work they support — context, not just storage</td>
+            <td>Compliance-heavy enterprises</td>
+            <td>Siloed, version-controlled chaos across file systems</td>
+          </tr>
+          <tr>
+            <td><span class="company-pill pill-box">Box</span></td>
+            <td>Secure cloud content platform with unlimited storage + AI-powered insights</td>
+            <td>Enterprise IT + marketing teams</td>
+            <td>Security risks in collaboration and content sprawl</td>
+          </tr>
+          <tr>
+            <td><span class="company-pill pill-docusign">DocuSign</span></td>
+            <td>Full agreement lifecycle — create, sign, manage — in one AI-powered platform</td>
+            <td>Legal, sales, procurement teams</td>
+            <td>Slow, paper-based signing and agreement bottlenecks</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- FEATURES TAB -->
+  <div class="tab-panel" id="tab-features">
+    <div class="section-title">Feature Comparison Matrix</div>
+    <div class="section-sub">Key capabilities across all four competitors — ✓ native · ~ partial/limited · ✗ not available</div>
+
+    <div class="table-wrap">
+      <table class="feature-matrix">
+        <thead>
+          <tr>
+            <th>Feature</th>
+            <th>DocuWare</th>
+            <th>M-Files</th>
+            <th>Box</th>
+            <th>DocuSign</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Document Management</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="partial">~</td></tr>
+          <tr><td>Workflow Automation</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓ (Box Relay)</td><td class="partial">~ (Workflow Builder)</td></tr>
+          <tr><td>Electronic Signatures</td><td class="yes">✓</td><td class="no">✗</td><td class="partial">~ (Box Sign)</td><td class="yes">✓ (core product)</td></tr>
+          <tr><td>AI / Machine Learning</td><td class="yes">✓ (IDP)</td><td class="yes">✓ (Aino GenAI)</td><td class="yes">✓ (Box AI)</td><td class="yes">✓ (Agreement AI)</td></tr>
+          <tr><td>Metadata-driven Architecture</td><td class="partial">~</td><td class="yes">✓ (core)</td><td class="partial">~</td><td class="no">✗</td></tr>
+          <tr><td>Mobile Apps (iOS + Android)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Microsoft 365 Integration</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="partial">~ (Office plugin)</td></tr>
+          <tr><td>Salesforce Integration</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>SAP Integration</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+          <tr><td>Google Workspace Integration</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Slack Integration</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Unlimited Cloud Storage</td><td class="partial">~ (cloud)</td><td class="partial">~ (cloud)</td><td class="yes">✓ (Enterprise)</td><td class="no">✗</td></tr>
+          <tr><td>SOC 2 Compliance</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓ (SOC 1/2/3)</td><td class="yes">✓</td></tr>
+          <tr><td>FedRAMP Compliance</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>ISO 27001</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Invoice / AP Automation</td><td class="yes">✓ (core focus)</td><td class="partial">~</td><td class="no">✗</td><td class="no">✗</td></tr>
+          <tr><td>Bulk Send</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓</td></tr>
+          <tr><td>Web Forms / Data Collection</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓ (PowerForms)</td></tr>
+          <tr><td>Custom Branding</td><td class="yes">✓</td><td class="partial">~</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>API / Developer Access</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+          <tr><td>Freemium / Free Tier</td><td class="no">✗</td><td class="no">✗</td><td class="yes">✓ (10GB free)</td><td class="no">✗</td></tr>
+          <tr><td>On-premise Option</td><td class="yes">✓</td><td class="yes">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Use Cases by Competitor</div>
+    <div class="grid-4" style="margin-top:16px">
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare</h3></div>
+        <div class="tag-list">
+          <span class="tag highlight">Invoice Processing (AP)</span>
+          <span class="tag highlight">Contract Management</span>
+          <span class="tag">Quality Management</span>
+          <span class="tag">Sales Order Processing</span>
+          <span class="tag">Employee File Management</span>
+          <span class="tag">Secure Document Archiving</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files</h3></div>
+        <div class="tag-list">
+          <span class="tag highlight">Customer Info Management</span>
+          <span class="tag highlight">Project Information Mgmt</span>
+          <span class="tag">Enterprise Asset Mgmt</span>
+          <span class="tag">Quality Management</span>
+          <span class="tag">Risk & Compliance</span>
+          <span class="tag">Contract Management</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-box"></div><h3>Box</h3></div>
+        <div class="tag-list">
+          <span class="tag highlight">Agency Collaboration (Design/Mktg)</span>
+          <span class="tag highlight">Secure File Sharing</span>
+          <span class="tag">Enterprise Content Mgmt</span>
+          <span class="tag">Remote Team Collaboration</span>
+          <span class="tag">AI-powered workflows</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign</h3></div>
+        <div class="tag-list">
+          <span class="tag highlight">Signing Contracts Electronically</span>
+          <span class="tag highlight">HR Document Signing</span>
+          <span class="tag">Sales Contract Management</span>
+          <span class="tag">Streamlining Document Workflows</span>
+          <span class="tag">Proposal Management</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARKETING TAB -->
+  <div class="tab-panel" id="tab-marketing">
+    <div class="section-title">Marketing Channels & PR Strategy</div>
+    <div class="section-sub">How each competitor goes to market, their PR angle, and influencer/advocate networks</div>
+
+    <div class="channel-grid">
+      <div class="channel-card">
+        <h4><span style="color:#4d9fff">●</span> DocuWare</h4>
+        <div class="section-label" style="margin-top:0">Channels</div>
+        <ul>
+          <li>Webinars (free, monthly demos)</li>
+          <li>LinkedIn (47K+ followers)</li>
+          <li>Blog + case studies</li>
+          <li>YouTube, Facebook, Instagram</li>
+          <li>Email Marketing</li>
+          <li>IT Service Provider Partnerships</li>
+        </ul>
+      </div>
+      <div class="channel-card">
+        <h4><span style="color:#b47ef5">●</span> M-Files</h4>
+        <div class="section-label" style="margin-top:0">Channels</div>
+        <ul>
+          <li>Blog + Webinars + Podcasts</li>
+          <li>LinkedIn, Facebook, Instagram, YouTube</li>
+          <li>Direct Sales</li>
+          <li>Partnership & Alliance Marketing</li>
+          <li>Microsoft 365 ecosystem</li>
+          <li>Free Trials</li>
+        </ul>
+      </div>
+      <div class="channel-card">
+        <h4><span style="color:#5ba3ff">●</span> Box</h4>
+        <div class="section-label" style="margin-top:0">Channels</div>
+        <ul>
+          <li>Blog + Webinars</li>
+          <li>Twitter, Facebook, YouTube</li>
+          <li>Events (BoxWorks flagship event)</li>
+          <li>Online Marketing</li>
+          <li>Software Provider Partnerships</li>
+          <li>Free Tier (freemium conversion)</li>
+        </ul>
+      </div>
+      <div class="channel-card">
+        <h4><span style="color:#4ade80">●</span> DocuSign</h4>
+        <div class="section-label" style="margin-top:0">Channels</div>
+        <ul>
+          <li>Events + Sponsorships + Webinars</li>
+          <li>LinkedIn, Facebook, Twitter, YouTube</li>
+          <li>Email Marketing</li>
+          <li>Customer Stories / Case Studies</li>
+          <li>Salesforce + SAP Partnerships</li>
+          <li>Direct Sales (field + self-service)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid-2">
+      <div>
+        <div class="section-title" style="font-size:16px">PR & Media Strategy</div>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare</h3></div>
+            <p>Press releases + industry events. Leverages the <strong>"Challenger in 2026 Gartner Magic Quadrant"</strong> badge heavily. Hosts DocuWorld Partner Conference. Engages in partnerships for market visibility.</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files</h3></div>
+            <p>Proactive press release cadence about product updates + industry recognition awards. Engages media outlets to share insights on <strong>knowledge work automation trends</strong>. Leverages Forrester and IDC analyst reports.</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-box"></div><h3>Box</h3></div>
+            <p>Strong presence in industry publications + major tech events. Press releases + media partnerships for credibility. BoxWorks flagship event used as a content + awareness hub.</p>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign</h3></div>
+            <p>Collaborates with industry leaders + influencers to enhance brand visibility. Participates in industry events + webinars to showcase expertise. <strong>Gartner Magic Quadrant Leader</strong> recognition used as primary credibility signal.</p>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-title" style="font-size:16px">Influencer & Advocate Network</div>
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare Advocates</h3></div>
+            <div class="tag-list">
+              <span class="tag">Dr. Michael Berger (CEO)</span>
+              <span class="tag">Robert Moser</span>
+              <span class="tag">Paul Remington</span>
+              <span class="tag">Rich Hutchins (CMO)</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files Advocates</h3></div>
+            <div class="tag-list">
+              <span class="tag">Antti Nivala (Founder + CIO)</span>
+              <span class="tag">Jay Bhatt (CEO)</span>
+              <span class="tag">Debbie Umbach</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-box"></div><h3>Box Advocates</h3></div>
+            <div class="tag-list">
+              <span class="tag">Aaron Levie (CEO)</span>
+              <span class="tag">Jessica Swank (Chief People Officer)</span>
+              <span class="tag">Box.org (nonprofit arm)</span>
+              <span class="tag">Calendly · Refinitiv · Unilever</span>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign Advocates</h3></div>
+            <div class="tag-list">
+              <span class="tag">Dan Springer (CEO)</span>
+              <span class="tag">T-Mobile (case study)</span>
+              <span class="tag">First Citizens Bank (case study)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">SEO / Keyword Strategy</div>
+    <div class="grid-4" style="margin-top:16px">
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare Keywords</h3></div>
+        <div class="tag-list">
+          <span class="tag">Document Management Software</span>
+          <span class="tag">Workflow Automation</span>
+          <span class="tag">Electronic Invoicing</span>
+          <span class="tag">Intelligent Document Processing</span>
+          <span class="tag">Cloud Document Management</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files Keywords</h3></div>
+        <div class="tag-list">
+          <span class="tag">document management</span>
+          <span class="tag">workflow automation</span>
+          <span class="tag">intelligent information management</span>
+          <span class="tag">metadata-driven document management</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-box"></div><h3>Box Keywords</h3></div>
+        <div class="tag-list">
+          <span class="tag">Cloud Content Management</span>
+          <span class="tag">File Sharing</span>
+          <span class="tag">Document Management</span>
+          <span class="tag">Secure File Storage</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign Keywords</h3></div>
+        <div class="tag-list">
+          <span class="tag">eSignature</span>
+          <span class="tag">Contract Lifecycle Management</span>
+          <span class="tag">Digital Transformation</span>
+          <span class="tag">Agreement Management</span>
+          <span class="tag">Supplier Management</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICING TAB -->
+  <div class="tab-panel" id="tab-pricing">
+    <div class="section-title">Pricing Comparison</div>
+    <div class="section-sub">Business models, tiers, and pricing strategy across all four competitors</div>
+
+    <div class="table-wrap">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Tier</th>
+            <th>DocuWare</th>
+            <th>M-Files</th>
+            <th>Box</th>
+            <th>DocuSign</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Model</strong></td>
+            <td>Subscription only</td>
+            <td>Subscription + Freemium</td>
+            <td>Freemium + Premium Subscription</td>
+            <td>Subscription only</td>
+          </tr>
+          <tr>
+            <td><strong>Free / Entry</strong></td>
+            <td class="dash">—</td>
+            <td class="dash">—</td>
+            <td>
+              <div class="price-tag">Free</div>
+              <div class="price-desc">10 GB storage, 250 MB upload, 5 Sign requests/mo</div>
+            </td>
+            <td class="dash">—</td>
+          </tr>
+          <tr>
+            <td><strong>Starter</strong></td>
+            <td>
+              <div class="price-tag">$29/mo</div>
+              <div class="price-desc">Doc management + basic workflow</div>
+            </td>
+            <td>
+              <div class="price-tag">$65/seat/mo</div>
+              <div class="price-desc">Essentials: basic doc mgmt + MS365</div>
+            </td>
+            <td>
+              <div class="price-tag">$7/mo</div>
+              <div class="price-desc">Business Starter: 100 GB, 10 Sign/mo</div>
+            </td>
+            <td>
+              <div class="price-tag">$10/user/mo</div>
+              <div class="price-desc">Personal: 5 envelopes/mo, templates</div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Mid</strong></td>
+            <td>
+              <div class="price-tag">$49/mo</div>
+              <div class="price-desc">Professional: advanced workflow + integrations</div>
+            </td>
+            <td class="dash">—</td>
+            <td>
+              <div class="price-tag">$33/mo</div>
+              <div class="price-desc">Business Plus: unlimited storage, 15 GB upload</div>
+            </td>
+            <td>
+              <div class="price-tag">$25/user/mo</div>
+              <div class="price-desc">Standard: unlimited envelopes, custom branding</div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Professional</strong></td>
+            <td class="dash">—</td>
+            <td class="dash">—</td>
+            <td>
+              <div class="price-tag">$14/mo</div>
+              <div class="price-desc">Personal Pro: 100 GB, 15 Sign/mo</div>
+            </td>
+            <td>
+              <div class="price-tag">$40/user/mo</div>
+              <div class="price-desc">Business Pro: web forms, payment collection, bulk send</div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Enterprise</strong></td>
+            <td>
+              <div class="price-tag">$99/mo</div>
+              <div class="price-desc">All features + dedicated support</div>
+            </td>
+            <td>
+              <div class="price-tag">Custom</div>
+              <div class="price-desc">Advanced governance, compliance, AI</div>
+            </td>
+            <td>
+              <div class="price-tag">$47–$50/mo</div>
+              <div class="price-desc">Unlimited storage, 50–150 GB upload, unlimited external collaborators</div>
+            </td>
+            <td>
+              <div class="price-tag">Custom</div>
+              <div class="price-desc">Enterprise IAM platform</div>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>Sales Model</strong></td>
+            <td>Self-Service</td>
+            <td>Field Sales + Self-Service</td>
+            <td>Self-Service + Field Sales</td>
+            <td>Self-Service + Field Sales</td>
+          </tr>
+          <tr>
+            <td><strong>Discounts</strong></td>
+            <td class="dash">—</td>
+            <td>Volume-based for larger orgs</td>
+            <td>Free trial on all plans</td>
+            <td class="dash">—</td>
+          </tr>
+          <tr>
+            <td><strong>Bundling</strong></td>
+            <td class="dash">—</td>
+            <td>M-Files Hubshare in Enterprise</td>
+            <td>Bundled Business + Enterprise plans</td>
+            <td class="dash">—</td>
+          </tr>
+          <tr>
+            <td><strong>Payment</strong></td>
+            <td class="dash">—</td>
+            <td>Credit Card + Invoice</td>
+            <td>Credit Card, ACH, Wire, Check, Direct Debit</td>
+            <td class="dash">—</td>
+          </tr>
+          <tr>
+            <td><strong>Price Transparency</strong></td>
+            <td style="color:var(--yellow)">Low</td>
+            <td style="color:var(--green)">High — clear tiers, no hidden fees</td>
+            <td style="color:var(--green)">High — detailed per-plan breakdown</td>
+            <td style="color:var(--yellow)">Low — enterprise quote required</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-bottom:12px">Pricing Strategy Summary</h3>
+        <div class="section-label">DocuWare</div>
+        <p>Subscription tiers make doc management accessible across company sizes. Pay-for-what-you-use approach. Transparent upgrade path.</p>
+        <div class="section-label">M-Files</div>
+        <p>Essentials for smaller teams at $65/seat. Enterprise custom pricing for large orgs needing governance. Volume discounts available.</p>
+        <div class="section-label">Box</div>
+        <p>Widest pricing range ($0–$50+) with clear freemium funnel. Designed to be competitive while scaling with collaboration needs.</p>
+        <div class="section-label">DocuSign</div>
+        <p>Entry $10/user/mo but most enterprise deals are custom. Revenue from both e-signature subscriptions and agreement lifecycle platform.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:12px">Webware Opportunity Gaps</h3>
+        <div class="section-label">On Pricing</div>
+        <p style="margin-bottom:10px">M-Files charges <strong>$65/seat/mo</strong> for basics — there's room to undercut with equivalent or better features. Box's free tier drives discovery; a similar approach could work for Webware.</p>
+        <div class="section-label">Price Transparency</div>
+        <p style="margin-bottom:10px">Both DocuWare and DocuSign hide pricing or require sales contact — being radically transparent like M-Files and Box is a differentiator.</p>
+        <div class="section-label">Bundling</div>
+        <p>M-Files bundles Hubshare for external collaboration at the Enterprise level — consider what could be bundled to increase perceived value.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- SENTIMENT TAB -->
+  <div class="tab-panel" id="tab-sentiment">
+    <div class="section-title">Reviews & Customer Sentiment</div>
+    <div class="section-sub">Online review scores, customer praises, complaints, and sentiment trends</div>
+
+    <div class="grid-4">
+      <div class="review-card">
+        <div class="score-row">
+          <div class="score-circle score-4-5">4.5</div>
+          <div class="score-meta">
+            <strong>DocuWare</strong>
+            <span>G2 + Capterra average</span>
+            <span style="display:block;margin-top:4px">95% satisfaction rate</span>
+          </div>
+        </div>
+        <div class="section-label">Community</div>
+        <p style="margin-bottom:12px">47,321 LinkedIn followers</p>
+        <div class="section-label">Customer Praise</div>
+        <div class="praise">"Eliminated at least 100 hours a month in bookkeeping and credit departments due to the ease of finding documents."</div>
+        <div class="praise">"Our DocuWare system paid for itself once we started using it for accounts payable and quality control documentation."</div>
+        <div class="section-label">Complaints</div>
+        <div class="complaint">"Manual invoice processing is slowing our business down." (pre-DocuWare pain)</div>
+        <div class="complaint">"Tracking down documents feels like digging through a junk drawer." (pre-DocuWare pain)</div>
+        <div class="complaint">Initial setup and integration can be complex and time-consuming.</div>
+        <div class="section-label">Trend</div>
+        <p style="color:var(--green)">↑ Positive — Gartner Challenger status in 2026 improving market credibility</p>
+      </div>
+
+      <div class="review-card">
+        <div class="score-row">
+          <div class="score-circle score-4-4">4.4</div>
+          <div class="score-meta">
+            <strong>M-Files</strong>
+            <span>G2 · 4.5 TechRadar · 4.4 Capterra</span>
+            <span style="display:block;margin-top:4px">94% customer retention</span>
+          </div>
+        </div>
+        <div class="section-label">Community</div>
+        <p style="margin-bottom:12px">6,000+ organisations worldwide</p>
+        <div class="section-label">Customer Praise</div>
+        <div class="praise">"M-Files has delivered a quantum leap forward with confidential document sharing — ability to watermark, restrict printing, and enforce access controls elevated our document security."</div>
+        <div class="praise">"M-Files allows for scalability within the organisation — smaller affiliates with fewer resources can implement in phases."</div>
+        <div class="section-label">Complaints</div>
+        <div class="complaint">Paper-based systems before M-Files created high operational costs and version control chaos (pain M-Files solves).</div>
+        <div class="complaint">Complexity of features may deter less tech-savvy users.</div>
+        <div class="section-label">ROI Claim</div>
+        <p style="color:var(--green)">294% ROI over 3 years (Forrester Consulting). 50% faster doc searches, 65% faster filing.</p>
+      </div>
+
+      <div class="review-card">
+        <div class="score-row">
+          <div class="score-circle score-85">4.5</div>
+          <div class="score-meta">
+            <strong>Box</strong>
+            <span>4.5/5 on major platforms</span>
+            <span style="display:block;margin-top:4px">85% satisfaction (self-reported)</span>
+          </div>
+        </div>
+        <div class="section-label">Community</div>
+        <p style="margin-bottom:12px">100,000+ users · 69% of Fortune 500</p>
+        <div class="section-label">Customer Praise</div>
+        <div class="praise">"Box Support is wholly focused on customer centricity. Our teams work day and night to ensure positive outcomes."</div>
+        <div class="praise">"From product insights to industry best practices, we help you every step of the way."</div>
+        <div class="section-label">Complaints</div>
+        <div class="complaint">Pricing structure perceived as complex and not fully transparent.</div>
+        <div class="complaint">Occasional issues with customer support response times.</div>
+        <div class="section-label">Trend</div>
+        <p style="color:var(--green)">↑ Positive — increasing recognition in industry reports and user satisfaction ratings over the past year</p>
+      </div>
+
+      <div class="review-card">
+        <div class="score-row">
+          <div class="score-circle score-95">4.5</div>
+          <div class="score-meta">
+            <strong>DocuSign</strong>
+            <span>G2 + Capterra average</span>
+            <span style="display:block;margin-top:4px">95% customer satisfaction</span>
+          </div>
+        </div>
+        <div class="section-label">Community</div>
+        <p style="margin-bottom:12px">1.7 million customers worldwide</p>
+        <div class="section-label">Customer Praise</div>
+        <div class="praise">"44% reduction in agreement time for T-Mobile."</div>
+        <div class="praise">"Ability to finalise high-value agreements in under an hour for First Citizens Bank."</div>
+        <div class="praise">"Platform allows teams to pull all supplier contracts together, improving visibility and efficiency."</div>
+        <div class="section-label">Complaints</div>
+        <div class="complaint">Pricing structure perceived as complex and not transparent (enterprise quotes required).</div>
+        <div class="complaint">Occasional issues with customer support response times.</div>
+        <div class="section-label">Trend</div>
+        <p style="color:var(--green)">↑ Positive — increased satisfaction reported in user experience and support over the past year</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">LinkedIn Activity Note</div>
+    <div class="card" style="max-width:700px">
+      <p style="color:var(--yellow)">⚠️ LinkedIn activity data and Capterra/Software Advice monthly reviews are not included in this PDF export from Competely. To add live LinkedIn post tracking and monthly review monitoring, connect those data sources directly or upload a supplementary export.</p>
+      <p style="margin-top:12px;color:var(--muted)">What we know: DocuWare has 47,321 LinkedIn followers and actively posts success stories, webinar announcements, and industry insights. M-Files, Box, and DocuSign all use LinkedIn as a key channel with varying cadences.</p>
+    </div>
+  </div>
+
+  <!-- VENN TAB -->
+  <div class="tab-panel" id="tab-venn">
+    <div class="section-title">Competitive Overlap & Differentiation Map</div>
+    <div class="section-sub">Where these competitors converge and where each stands alone</div>
+
+    <div class="venn-container">
+      <div class="venn-svg">
+        <svg viewBox="0 0 520 480" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:520px">
+          <defs>
+            <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+          </defs>
+
+          <!-- Glow circles -->
+          <circle cx="200" cy="195" r="135" fill="#4d9fff" opacity="0.09" filter="url(#blur)"/>
+          <circle cx="320" cy="195" r="135" fill="#b47ef5" opacity="0.09" filter="url(#blur)"/>
+          <circle cx="200" cy="295" r="135" fill="#5ba3ff" opacity="0.09" filter="url(#blur)"/>
+          <circle cx="320" cy="295" r="135" fill="#4ade80" opacity="0.09" filter="url(#blur)"/>
+
+          <!-- Circles -->
+          <circle cx="200" cy="195" r="130" fill="none" stroke="#4d9fff" stroke-width="2" stroke-opacity="0.6"/>
+          <circle cx="320" cy="195" r="130" fill="none" stroke="#b47ef5" stroke-width="2" stroke-opacity="0.6"/>
+          <circle cx="200" cy="295" r="130" fill="none" stroke="#5ba3ff" stroke-width="2" stroke-opacity="0.6"/>
+          <circle cx="320" cy="295" r="130" fill="none" stroke="#4ade80" stroke-width="2" stroke-opacity="0.6"/>
+
+          <!-- Labels -->
+          <text x="130" y="115" fill="#4d9fff" font-size="13" font-weight="700" font-family="sans-serif">DocuWare</text>
+          <text x="330" y="115" fill="#b47ef5" font-size="13" font-weight="700" font-family="sans-serif">M-Files</text>
+          <text x="128" y="430" fill="#5ba3ff" font-size="13" font-weight="700" font-family="sans-serif">Box</text>
+          <text x="330" y="430" fill="#4ade80" font-size="13" font-weight="700" font-family="sans-serif">DocuSign</text>
+
+          <!-- Unique DocuWare -->
+          <text x="105" y="185" fill="#4d9fff" font-size="9.5" font-family="sans-serif">IDP / Invoice</text>
+          <text x="105" y="198" fill="#4d9fff" font-size="9.5" font-family="sans-serif">Processing</text>
+          <text x="105" y="211" fill="#4d9fff" font-size="9.5" font-family="sans-serif">Transparent</text>
+          <text x="105" y="224" fill="#4d9fff" font-size="9.5" font-family="sans-serif">Licensing</text>
+
+          <!-- Unique M-Files -->
+          <text x="360" y="185" fill="#b47ef5" font-size="9.5" font-family="sans-serif">Metadata-</text>
+          <text x="360" y="198" fill="#b47ef5" font-size="9.5" font-family="sans-serif">driven arch.</text>
+          <text x="360" y="211" fill="#b47ef5" font-size="9.5" font-family="sans-serif">No folders</text>
+          <text x="360" y="224" fill="#b47ef5" font-size="9.5" font-family="sans-serif">Aino GenAI</text>
+
+          <!-- Unique Box -->
+          <text x="100" y="318" fill="#5ba3ff" font-size="9.5" font-family="sans-serif">Unlimited</text>
+          <text x="100" y="331" fill="#5ba3ff" font-size="9.5" font-family="sans-serif">Storage</text>
+          <text x="100" y="344" fill="#5ba3ff" font-size="9.5" font-family="sans-serif">Fortune 500</text>
+          <text x="100" y="357" fill="#5ba3ff" font-size="9.5" font-family="sans-serif">FedRAMP</text>
+
+          <!-- Unique DocuSign -->
+          <text x="358" y="318" fill="#4ade80" font-size="9.5" font-family="sans-serif">E-sig leader</text>
+          <text x="358" y="331" fill="#4ade80" font-size="9.5" font-family="sans-serif">Bulk Send</text>
+          <text x="358" y="344" fill="#4ade80" font-size="9.5" font-family="sans-serif">PowerForms</text>
+          <text x="358" y="357" fill="#4ade80" font-size="9.5" font-family="sans-serif">1.7M users</text>
+
+          <!-- DocuWare + M-Files overlap (top) -->
+          <text x="233" y="160" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">On-Premise</text>
+          <text x="233" y="172" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">Option</text>
+
+          <!-- Box + DocuSign overlap (bottom) -->
+          <text x="262" y="370" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">Slack Integ.</text>
+          <text x="262" y="382" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">Freemium</text>
+
+          <!-- DocuWare + Box overlap (left) -->
+          <text x="155" y="255" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">MS Teams</text>
+          <text x="155" y="267" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">Doc Mgmt</text>
+
+          <!-- M-Files + DocuSign overlap (right) -->
+          <text x="364" y="255" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">Salesforce</text>
+          <text x="364" y="267" fill="#e8eaf0" font-size="9" font-family="sans-serif" text-anchor="middle">Integ.</text>
+
+          <!-- Center (all 4) -->
+          <text x="262" y="232" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">Doc Mgmt</text>
+          <text x="262" y="244" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">Workflow Auto</text>
+          <text x="262" y="256" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">AI Features</text>
+          <text x="262" y="268" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">Cloud + Mobile</text>
+          <text x="262" y="280" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">ISO 27001</text>
+          <text x="262" y="292" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif" text-anchor="middle">API Access</text>
+        </svg>
+      </div>
+
+      <div class="venn-legend">
+        <h4>What Webware Needs to Own</h4>
+
+        <div class="legend-item" style="border-color:rgba(79,124,248,0.4)">
+          <strong style="color:var(--accent)">🎯 The Shared Centre (Table Stakes)</strong>
+          <ul>
+            <li>Document Management</li>
+            <li>Workflow Automation</li>
+            <li>AI / Intelligent processing</li>
+            <li>Cloud platform + mobile apps</li>
+            <li>ISO 27001 + SOC 2 compliance</li>
+            <li>API access</li>
+          </ul>
+        </div>
+
+        <div class="legend-item" style="border-color:rgba(77,159,255,0.4)">
+          <strong style="color:#4d9fff">DocuWare Alone</strong>
+          <ul>
+            <li>Invoice Processing / AP automation (IDP)</li>
+            <li>Transparent licensing model</li>
+            <li>Strong governance features</li>
+          </ul>
+        </div>
+
+        <div class="legend-item" style="border-color:rgba(180,126,245,0.4)">
+          <strong style="color:#b47ef5">M-Files Alone</strong>
+          <ul>
+            <li>Metadata-driven, no-folder architecture</li>
+            <li>Context-first (documents linked to work)</li>
+            <li>Aino GenAI assistant</li>
+          </ul>
+        </div>
+
+        <div class="legend-item" style="border-color:rgba(91,163,255,0.4)">
+          <strong style="color:#5ba3ff">Box Alone</strong>
+          <ul>
+            <li>Unlimited cloud storage (enterprise)</li>
+            <li>Fortune 500 penetration (69%)</li>
+            <li>FedRAMP + SOC 1/2/3 compliance</li>
+            <li>Freemium acquisition funnel</li>
+          </ul>
+        </div>
+
+        <div class="legend-item" style="border-color:rgba(74,222,128,0.4)">
+          <strong style="color:#4ade80">DocuSign Alone</strong>
+          <ul>
+            <li>#1 e-signature market position</li>
+            <li>Bulk send + PowerForms + Web Forms</li>
+            <li>Payment collection during signing</li>
+            <li>1.7M customer trust base</li>
+          </ul>
+        </div>
+
+        <div class="legend-item">
+          <strong style="color:var(--text)">Webware Opportunity</strong>
+          <ul>
+            <li>Combine IDP-strength (DocuWare) with context-driven metadata (M-Files)</li>
+            <li>Price aggressively vs M-Files $65/seat</li>
+            <li>Simpler UX than Box, deeper docs than DocuSign</li>
+            <li>Target mid-market gap (50–200 employees)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWOT TAB -->
+  <div class="tab-panel" id="tab-swot">
+    <div class="section-title">SWOT Analysis</div>
+    <div class="section-sub">Strengths, Weaknesses, Opportunities, and Threats for each competitor</div>
+
+    <div style="display:flex;flex-direction:column;gap:32px">
+
+      <div>
+        <div class="card-header" style="margin-bottom:16px"><div class="company-dot dot-docuware" style="width:14px;height:14px"></div><h3 style="font-size:18px">DocuWare</h3></div>
+        <div class="swot-grid">
+          <div class="swot-q"><div class="swot-label">Strengths</div><ul>
+            <li>Challenger in 2026 Gartner Magic Quadrant</li>
+            <li>Intelligent Document Processing (IDP) — reduces manual effort</li>
+            <li>Cloud-based secure access from anywhere</li>
+            <li>95% customer satisfaction rate</li>
+            <li>Strong AP automation (99% reduction in data entry)</li>
+          </ul></div>
+          <div class="swot-w"><div class="swot-label">Weaknesses</div><ul>
+            <li>Initial setup and integration can be complex</li>
+            <li>Smaller community vs Box/DocuSign</li>
+            <li>Limited Salesforce integration</li>
+            <li>No Slack integration</li>
+          </ul></div>
+          <div class="swot-o"><div class="swot-label">Opportunities</div><ul>
+            <li>Growing demand for digital transformation in all industries</li>
+            <li>Remote work trend fuels cloud document management need</li>
+            <li>Partnerships with software providers to expand capabilities</li>
+          </ul></div>
+          <div class="swot-t"><div class="swot-label">Threats</div><ul>
+            <li>Intense competition from M-Files and Laserfiche</li>
+            <li>Rapid tech advancements enabling new entrants</li>
+            <li>Economic downturns reducing IT budgets</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-header" style="margin-bottom:16px"><div class="company-dot dot-mfiles" style="width:14px;height:14px"></div><h3 style="font-size:18px">M-Files</h3></div>
+        <div class="swot-grid">
+          <div class="swot-q"><div class="swot-label">Strengths</div><ul>
+            <li>Leader in IDC MarketScape + Nucleus Research</li>
+            <li>Unique metadata-driven architecture — no folder confusion</li>
+            <li>Advanced AI (M-Files Aino GenAI assistant)</li>
+            <li>294% ROI over 3 years (Forrester study)</li>
+            <li>94% customer retention rate</li>
+          </ul></div>
+          <div class="swot-w"><div class="swot-label">Weaknesses</div><ul>
+            <li>Complexity may deter less tech-savvy users</li>
+            <li>Reliance on data quality for AI effectiveness</li>
+            <li>No e-signature capability</li>
+            <li>$65/seat/mo Essentials is high for SMEs</li>
+          </ul></div>
+          <div class="swot-o"><div class="swot-label">Opportunities</div><ul>
+            <li>Increasing demand for digital transformation automation</li>
+            <li>Expanding AI + machine learning capabilities</li>
+            <li>Growing knowledge work automation market</li>
+          </ul></div>
+          <div class="swot-t"><div class="swot-label">Threats</div><ul>
+            <li>Competition from established content management players</li>
+            <li>Rapid tech changes requiring continuous innovation</li>
+            <li>Evolving customer expectations around UX</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-header" style="margin-bottom:16px"><div class="company-dot dot-box" style="width:14px;height:14px"></div><h3 style="font-size:18px">Box</h3></div>
+        <div class="swot-grid">
+          <div class="swot-q"><div class="swot-label">Strengths</div><ul>
+            <li>Leader in 2026 Gartner Magic Quadrant for Doc Management</li>
+            <li>Advanced Box AI for content management automation</li>
+            <li>Robust security — end-to-end, FedRAMP, SOC 1/2/3</li>
+            <li>69% of Fortune 500 trust Box</li>
+            <li>Freemium funnel for user acquisition</li>
+          </ul></div>
+          <div class="swot-w"><div class="swot-label">Weaknesses</div><ul>
+            <li>Pricing perceived as high for small businesses</li>
+            <li>Complexity of some features requires learning curve</li>
+            <li>Occasional customer support response time issues</li>
+          </ul></div>
+          <div class="swot-o"><div class="swot-label">Opportunities</div><ul>
+            <li>Growing demand for secure cloud solutions with compliance</li>
+            <li>Remote work expansion driving collaboration tool need</li>
+            <li>Increasing AI importance in business processes</li>
+          </ul></div>
+          <div class="swot-t"><div class="swot-label">Threats</div><ul>
+            <li>Competition from Google Drive, Dropbox, Microsoft OneDrive</li>
+            <li>Cybersecurity threats and data breach risk</li>
+            <li>Regulatory changes around data privacy (GDPR, etc.)</li>
+          </ul></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card-header" style="margin-bottom:16px"><div class="company-dot dot-docusign" style="width:14px;height:14px"></div><h3 style="font-size:18px">DocuSign</h3></div>
+        <div class="swot-grid">
+          <div class="swot-q"><div class="swot-label">Strengths</div><ul>
+            <li>Market leader in e-signature globally</li>
+            <li>Seamless integrations via thriving partner ecosystem</li>
+            <li>AI built for the full agreement lifecycle</li>
+            <li>99.99% uptime SLA</li>
+            <li>Trusted by Fortune 500 companies</li>
+          </ul></div>
+          <div class="swot-w"><div class="swot-label">Weaknesses</div><ul>
+            <li>Dependence on internet connectivity for core function</li>
+            <li>Potential user resistance to adopting new agreement tech</li>
+            <li>Complex enterprise pricing (opaque)</li>
+          </ul></div>
+          <div class="swot-o"><div class="swot-label">Opportunities</div><ul>
+            <li>Growing demand for digital transformation in businesses</li>
+            <li>Expansion into emerging markets with low digital adoption</li>
+            <li>Partnerships with software providers to enhance functionality</li>
+          </ul></div>
+          <div class="swot-t"><div class="swot-label">Threats</div><ul>
+            <li>Intense competition from other e-signature solutions</li>
+            <li>Regulatory changes affecting electronic signatures</li>
+            <li>Cybersecurity threats that could compromise user data</li>
+          </ul></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- PATTERNS TAB -->
+  <div class="tab-panel" id="tab-patterns">
+    <div class="diff-banner" style="border-color:rgba(245,158,11,0.4);background:rgba(245,158,11,0.07)">
+      <span>★</span>
+      <div>
+        <strong>Live Review Data — Capterra + G2, May–Jun 2026</strong>
+        <p>Patterns synthesised from DocuWare (113 reviews, 4.6★), M-Files (274 reviews, 4.4★), Box (5,632 reviews, 4.4★), DocuSign (9,240 reviews, 4.7★). Serious technical issues excluded.</p>
+      </div>
+    </div>
+
+    <div class="section-title">8 Cross-Competitor Patterns</div>
+    <div class="section-sub">What users actually feel — recurring themes that appear across all four products, regardless of brand</div>
+
+    <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:36px">
+
+      <!-- Pattern 1 -->
+      <div class="card" style="border-left:3px solid #4f7cf8">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">🔍</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">"Speed of finding" is the #1 emotional driver — across all four</h3>
+              <span style="font-size:11px;background:rgba(79,124,248,0.15);color:#8fb4ff;border:1px solid rgba(79,124,248,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Universal</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Every product gets praised in almost identical terms for making documents <em>findable fast</em>. The emotion isn't about storage — it's about retrieval speed. Users feel relief when they can stop hunting.</p>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#4d9fff;font-weight:700;margin-bottom:4px">DOCUWARE</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Invoices are easily accessible… search functionality makes it easy to find backup documents"</p>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#b47ef5;font-weight:700;margin-bottom:4px">M-FILES</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Better control over critical files — reduced time hunting contracts and approvals"</p>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#5ba3ff;font-weight:700;margin-bottom:4px">BOX</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Interface is intuitive and easy to use — users get started in minutes"</p>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#4ade80;font-weight:700;margin-bottom:4px">DOCUSIGN</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Keeps documents organised, enables remote approvals — speeds up signing significantly"</p>
+              </div>
+            </div>
+            <div style="margin-top:10px;background:rgba(79,124,248,0.07);border:1px solid rgba(79,124,248,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:var(--accent)">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Make "find anything in under 5 seconds" a measurable promise in marketing. This is the emotional core that resonates across every persona.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 2 -->
+      <div class="card" style="border-left:3px solid #22c55e">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">🌍</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">"From anywhere" is a consistent delight, not a commodity</h3>
+              <span style="font-size:11px;background:rgba(34,197,94,0.15);color:#4ade80;border:1px solid rgba(34,197,94,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Universal</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Remote access is still praised enthusiastically — not taken for granted. Reviewers in May/Jun 2026 still express genuine delight at signing, accessing, and collaborating outside the office. "From anywhere" lands emotionally even post-pandemic.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span class="tag">"sign documents from anywhere" — DocuSign, Software Engineer</span>
+              <span class="tag">"centralized document access from a single point" — DocuWare, Sales Rep</span>
+              <span class="tag">"enables remote approvals" — DocuSign, Permit Technician</span>
+              <span class="tag">"access from anywhere with anytime access" — DocuWare</span>
+            </div>
+            <div style="margin-top:10px;background:rgba(34,197,94,0.07);border:1px solid rgba(34,197,94,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:var(--green)">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Don't treat remote access as a checkbox feature — lead with the freedom angle. "Your entire business, from your phone" still converts.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 3 -->
+      <div class="card" style="border-left:3px solid #a78bfa">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">🔗</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">Integration praise is specific and personal — not generic</h3>
+              <span style="font-size:11px;background:rgba(167,139,250,0.15);color:#a78bfa;border:1px solid rgba(167,139,250,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Universal</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Users don't praise integrations in the abstract — they name the specific tool that changed their workflow. The emotion is tied to not switching apps. Every product gets praised for a specific native integration.</p>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px">M-Files — MS Word</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Direct access to Word documents without opening another application"</p>
+                <div style="font-size:11px;color:#b47ef5;margin-top:4px">Technical Analyst, IT Services</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px">Box — Salesforce</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Salesforce integration enabling live data refresh"</p>
+                <div style="font-size:11px;color:#5ba3ff;margin-top:4px">Indirect Manager, Medical Devices</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px">DocuSign — Salesforce</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Native Salesforce integration transforming contract workflows, eliminating manual data entry"</p>
+                <div style="font-size:11px;color:#4ade80;margin-top:4px">CTO, Real Estate</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:11px;font-weight:700;color:var(--text);margin-bottom:4px">DocuWare — SAP / Outlook</div>
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Excellent indexing and form handling" within existing systems</p>
+                <div style="font-size:11px;color:#4d9fff;margin-top:4px">Registered Behavior Technician</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;background:rgba(167,139,250,0.07);border:1px solid rgba(167,139,250,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:#a78bfa">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">In outreach and landing pages, name the specific tool they use today ("works inside your existing Word" / "syncs with your Salesforce"). Generic "integrations" language doesn't land — specificity does.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 4 -->
+      <div class="card" style="border-left:3px solid #f59e0b">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">⏱️</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">Time saved is felt emotionally, not just measured</h3>
+              <span style="font-size:11px;background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Universal</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Reviewers don't say "saves 20 minutes per day." They say "I no longer have to wait", "eliminated constant follow-ups", "my work is way more efficient." The benefit is expressed as personal relief — freedom from a frustrating ritual.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span class="tag highlight">"eliminated constant follow-ups on updates" — M-Files, Medical Officer</span>
+              <span class="tag highlight">"my work is way more efficient" — DocuWare, Sales Rep</span>
+              <span class="tag highlight">"significantly improves efficiency by simplifying document management" — DocuSign, HR Asst</span>
+              <span class="tag highlight">"I don't have to sit there and wait for a colleague to be done with the file" — M-Files</span>
+            </div>
+            <div style="margin-top:10px;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:#f59e0b">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Lead with the ritual that disappears, not the hour count. "Stop chasing approvals" beats "save 3 hours a week" in conversion copy.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 5 -->
+      <div class="card" style="border-left:3px solid #06b6d4">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">🛡️</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">Security creates emotional trust, not just compliance checkmarks</h3>
+              <span style="font-size:11px;background:rgba(6,182,212,0.15);color:#06b6d4;border:1px solid rgba(6,182,212,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Box · DocuSign strong</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Box and DocuSign reviewers use words like "confidence", "assurance", and "reliable" when describing security — not just "compliant." The feeling of knowing only the right people have access registers as genuine relief. Box especially earns "Love" and "Amazing" language directly tied to security.</p>
+            <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Robust security and compliance with granular controls" — knowing only authorised people can view documents</p>
+                <div style="font-size:11px;color:#5ba3ff;margin-top:4px">Legal Assistant · Box · Apr 2026</div>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <p style="font-size:12px;color:var(--muted);font-style:italic">"Watermark, restrict printing, enforce access controls — elevated our document security to a new level"</p>
+                <div style="font-size:11px;color:#b47ef5;margin-top:4px">TTX case study · M-Files</div>
+              </div>
+            </div>
+            <div style="margin-top:10px;background:rgba(6,182,212,0.07);border:1px solid rgba(6,182,212,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:#06b6d4">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Frame security as peace of mind, not compliance. "You control who sees what — always" lands better than "SOC 2 certified."</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 6 -->
+      <div class="card" style="border-left:3px solid #ec4899">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">👁️</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">Visibility into workflow status is a silent superpower</h3>
+              <span style="font-size:11px;background:rgba(236,72,153,0.15);color:#ec4899;border:1px solid rgba(236,72,153,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">DocuSign · Box · M-Files</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Reviewers consistently praise knowing <em>where a document is in the process</em> — audit trails, status tracking, version history. Nobody mentions this in their buying criteria, but it appears repeatedly as a source of delight. "Real-time document management and instant corrections between parties" (DocuSign, QA Manager) captures this well.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span class="tag">"Real-time document management + instant corrections between parties" — DocuSign</span>
+              <span class="tag">"Status tracking, audit trails, email notifications" — DocuSign</span>
+              <span class="tag">"Version control — knowing which drawings are approved for production" — M-Files</span>
+              <span class="tag">"Centralized document tracking" — Box, Account Executive</span>
+            </div>
+            <div style="margin-top:10px;background:rgba(236,72,153,0.07);border:1px solid rgba(236,72,153,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:#ec4899">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Build "status at a glance" prominently into UI and marketing. Not just for documents — for the entire workflow. This is an underrated differentiator nobody sells directly.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 7 -->
+      <div class="card" style="border-left:3px solid #84cc16">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">📈</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">Learning curve is a 4-star review, not a dealbreaker — but it's the gap nobody owns</h3>
+              <span style="font-size:11px;background:rgba(132,204,22,0.15);color:#84cc16;border:1px solid rgba(132,204,22,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Opportunity gap</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">M-Files, Box, and DocuSign all receive "steep learning curve" mentions — but reviewers still give 4–5 stars. They accept the friction as a cost of power. <strong>No competitor is being praised for being easy to adopt from day one.</strong> This is the whitespace: nobody owns "gets your team up and running in a day."</p>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px">
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#b47ef5;font-weight:700;margin-bottom:4px">M-FILES</div>
+                <p style="font-size:12px;color:var(--muted)">Learning curve for new users adopting metadata approach</p>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#5ba3ff;font-weight:700;margin-bottom:4px">BOX</div>
+                <p style="font-size:12px;color:var(--muted)">Colleagues struggle with interface intuitiveness — "some features buried in menus"</p>
+              </div>
+              <div style="background:var(--surface2);border-radius:8px;padding:10px;border:1px solid var(--border)">
+                <div style="font-size:10px;color:#4ade80;font-weight:700;margin-bottom:4px">DOCUSIGN</div>
+                <p style="font-size:12px;color:var(--muted)">Advanced features require training to master; setup for sending docs feels confusing first time</p>
+              </div>
+            </div>
+            <div style="margin-top:10px;background:rgba(132,204,22,0.07);border:1px solid rgba(132,204,22,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:#84cc16">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Own "zero onboarding friction." If Webware can get a team to first value in under 30 minutes, that is a genuine category differentiator worth leading with.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pattern 8 -->
+      <div class="card" style="border-left:3px solid #f97316">
+        <div style="display:flex;align-items:flex-start;gap:16px">
+          <div style="font-size:28px;flex-shrink:0">💸</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+              <h3 style="font-size:15px">Pricing friction is universal — but it doesn't drive churn</h3>
+              <span style="font-size:11px;background:rgba(249,115,22,0.15);color:#f97316;border:1px solid rgba(249,115,22,0.3);padding:2px 8px;border-radius:4px;white-space:nowrap">Universal</span>
+            </div>
+            <p style="color:var(--muted);font-size:13px;margin-bottom:10px">Every single product gets a pricing mention in reviews — but reviewers still give 4–5 stars. Price is a tension point, not a dealbreaker. The key insight: <strong>small teams feel it most</strong>, and the complaint is specifically about advanced features locked behind higher tiers, not the base price itself.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:8px">
+              <span class="tag">"Premium features locked behind higher pricing" — DocuSign, HR Asst</span>
+              <span class="tag">"Pricing steep for smaller teams" — DocuSign, Permit Technician</span>
+              <span class="tag">"High and confusing pricing structure" — Box reviewers</span>
+              <span class="tag">"Cost of licensing is high + integration increases cost" — DocuWare</span>
+              <span class="tag">"M-Files $65/seat for basics" — Capterra analysis</span>
+            </div>
+            <div style="margin-top:10px;background:rgba(249,115,22,0.07);border:1px solid rgba(249,115,22,0.2);border-radius:6px;padding:10px 14px">
+              <span style="font-size:11px;font-weight:700;color:#f97316">WEBWARE ANGLE → </span>
+              <span style="font-size:12px;color:var(--text)">Don't compete on "cheapest" — compete on "everything included, no tier games." If key features aren't gated, that's a real differentiator worth calling out directly in comparison pages.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end patterns -->
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">Sentiment at a Glance — May/Jun 2026</div>
+    <div class="table-wrap" style="margin-top:16px">
+      <table class="pricing-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Rating</th>
+            <th>Review Count</th>
+            <th>Positive %</th>
+            <th>Top Delight</th>
+            <th>Top Friction (excl. bugs)</th>
+            <th>Trend</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="company-pill pill-docuware">DocuWare</span></td>
+            <td><strong style="color:var(--green)">4.6 ★</strong></td>
+            <td>113 (Capterra) · 235+ (G2)</td>
+            <td style="color:var(--green)">96%</td>
+            <td>Invoice retrieval speed · Workflow automation</td>
+            <td>Licensing cost · Integration complexity</td>
+            <td style="color:var(--green)">↑ Gartner Challenger 2026</td>
+          </tr>
+          <tr>
+            <td><span class="company-pill pill-mfiles">M-Files</span></td>
+            <td><strong style="color:var(--yellow)">4.4 ★</strong></td>
+            <td>274 (Capterra)</td>
+            <td style="color:var(--yellow)">87%</td>
+            <td>Metadata search · MS Word integration · Version control</td>
+            <td>Steep learning curve · Initial setup complexity</td>
+            <td style="color:var(--green)">↑ Positive — growing satisfaction</td>
+          </tr>
+          <tr>
+            <td><span class="company-pill pill-box">Box</span></td>
+            <td><strong style="color:var(--yellow)">4.4 ★</strong></td>
+            <td>5,632 (Capterra)</td>
+            <td style="color:var(--yellow)">88%</td>
+            <td>Security confidence · Real-time collaboration · Salesforce integration</td>
+            <td>Confusing pricing · Interface complexity for non-tech users</td>
+            <td style="color:var(--green)">↑ Growing industry recognition</td>
+          </tr>
+          <tr>
+            <td><span class="company-pill pill-docusign">DocuSign</span></td>
+            <td><strong style="color:var(--green)">4.7 ★</strong></td>
+            <td>9,240 (Capterra)</td>
+            <td style="color:var(--green)">~94%</td>
+            <td>Signing speed · Salesforce integration · Remote access · Audit trails</td>
+            <td>Advanced features behind higher tiers · Pricing for SMBs</td>
+            <td style="color:var(--green)">↑ Highest volume + highest rating</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px">What Users Say by Role</div>
+    <div class="section-sub">Review patterns broken down by who's leaving them</div>
+    <div class="grid-2" style="margin-top:16px">
+      <div class="card">
+        <h3 style="margin-bottom:14px">Finance / AP / Operations</h3>
+        <div class="praise">DocuWare: "Invoices are easily accessible" — the relief is about AP audit prep and not touching paper</div>
+        <div class="praise">DocuWare: "System paid for itself once used for accounts payable"</div>
+        <p style="color:var(--muted);font-size:13px;margin-top:10px">This persona prioritises ROI proof and AP automation. They don't care about collaboration features — they care about closing the month without chasing paper.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px">Legal / HR / Compliance</h3>
+        <div class="praise">DocuSign: "Speeds up signing significantly, keeps documents organised, enables remote approvals"</div>
+        <div class="praise">Box: "Robust security and compliance with granular controls"</div>
+        <p style="color:var(--muted);font-size:13px;margin-top:10px">This persona needs audit trails, version history, and access controls. Their delight is in accountability features — knowing who signed what, when.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px">IT / Technical Managers</h3>
+        <div class="praise">M-Files: "Microsoft integration allows direct document access through Word without switching apps"</div>
+        <div class="praise">DocuSign: "Native Salesforce integration transforming contract workflows, eliminating manual data entry"</div>
+        <p style="color:var(--muted);font-size:13px;margin-top:10px">This persona praises integrations that reduce app-switching. They want to stay in their existing tool stack. The win for them is invisible infrastructure.</p>
+      </div>
+      <div class="card">
+        <h3 style="margin-bottom:14px">SMB Owners / General Users</h3>
+        <div class="praise">Box: "Interface is intuitive and easy to use — started in a few minutes"</div>
+        <div class="praise">DocuSign: "Super intuitive, secure and allows me to sign from anywhere"</div>
+        <p style="color:var(--muted);font-size:13px;margin-top:10px">This persona just wants it to work. They praise simplicity above all. They're also the most price-sensitive — and the most likely to bounce to a competitor if onboarding is rough.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="tab-panel" id="tab-linkedin">
+    <h2 style="margin-bottom:6px">LinkedIn Intelligence</h2>
+    <p style="color:var(--muted);margin-bottom:24px">Highest-engagement posts from competitor company pages &amp; executives — June 2026</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:32px">
+
+      <div class="card">
+        <h3 style="color:#5ba3ff;margin-bottom:14px">Box</h3>
+        <div style="border-left:3px solid #5ba3ff;padding-left:12px;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Aaron Levie (CEO) · Personal post</div>
+          <p style="margin:0 0 8px">"AI is not coming for your job. It's coming for your workflow. The companies that win will be the ones who redesign around AI from the inside out."</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 534 reactions</span><span>💬 37 comments</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: provocative reframe — not "AI replaces jobs" but "AI replaces workflows"</div>
+        </div>
+        <div style="border-left:3px solid #5ba3ff;padding-left:12px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Box Company Page</div>
+          <p style="margin:0 0 8px">"80% of enterprise data is unstructured. Box AI turns that dark data into competitive advantage."</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 305 reactions</span><span>💬 24 comments</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: stat-led, problem-first framing with a clear payoff</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:#4ade80;margin-bottom:14px">DocuSign</h3>
+        <div style="border-left:3px solid #4ade80;padding-left:12px;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Allan Thygesen (CEO) · Personal post</div>
+          <p style="margin:0 0 8px">IAM platform launch announcement — "agreements are the backbone of business, and they've been broken for decades."</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 30,911 reactions</span><span>💬 executive reach</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: CEO personal voice + major product news = massive amplification</div>
+        </div>
+        <div style="border-left:3px solid #4ade80;padding-left:12px;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">DocuSign Company Page · Educational</div>
+          <p style="margin:0 0 8px">"5 questions people are asking about AI in contracts — answered." FAQ-style post on practical AI use cases.</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>💬 46 comments</span><span>high comment-to-reaction ratio</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: question format drives comments — comments get 15× algo weight vs likes</div>
+        </div>
+        <div style="border-left:3px solid #4ade80;padding-left:12px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">DocuSign Company Page · Integration spotlight</div>
+          <p style="margin:0 0 8px">Slack + DocuSign integration — "sign from wherever your team already works." Visual GIF demo.</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 409 reactions</span><span>💬 18 comments</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: "where you already work" framing + visual demo</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:#4d9fff;margin-bottom:14px">DocuWare</h3>
+        <div style="border-left:3px solid #4d9fff;padding-left:12px;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">DocuWare Company Page · Milestone</div>
+          <p style="margin:0 0 8px">CEO work anniversary — team celebration, office photos, culture moment. High personal warmth.</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 338 reactions</span><span>💬 41 comments</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: human/culture posts consistently outperform product posts for DocuWare</div>
+        </div>
+        <div style="border-left:3px solid #4d9fff;padding-left:12px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">DocuWare Company Page · Event</div>
+          <p style="margin:0 0 8px">DocuWorld 2026 "sold out" announcement — community FOMO with attendee testimonials.</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 210 reactions</span><span>💬 29 comments</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Why it worked: scarcity + community identity. Partner network amplified heavily.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="color:#b47ef5;margin-bottom:14px">M-Files</h3>
+        <div style="border-left:3px solid #b47ef5;padding-left:12px;margin-bottom:14px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">M-Files Company Page · Webinar promo</div>
+          <p style="margin:0 0 8px">Aino AI assistant webinar — "see what AI-native document management actually looks like in practice."</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>❤️ 31 reactions</span><span>💬 8 comments</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Lower organic reach — M-Files relies more on partner amplification than company page posts</div>
+        </div>
+        <div style="border-left:3px solid #b47ef5;padding-left:12px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:4px">M-Files Company Page · Awards</div>
+          <p style="margin:0 0 8px">G2 Leader badge — "recognized by real users for the 8th consecutive quarter."</p>
+          <div style="display:flex;gap:16px;font-size:13px;color:var(--muted)"><span>💬 10 comments</span><span>mostly partner shares</span></div>
+          <div style="font-size:12px;color:var(--accent);margin-top:6px">Social proof posts get consistent low-but-steady engagement from the partner echo chamber</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:16px">6 Patterns From What Gets Engagement</h3>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:32px">
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:20px;margin-bottom:8px">1</div>
+        <strong>CEO personal voice wins every time</strong>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">Thygesen's IAM launch post (30K+ reactions) vs DocuSign company page (~300). Levie's workflow reframe (534r) vs Box company posts (~200). Personal always beats brand.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:20px;margin-bottom:8px">2</div>
+        <strong>Practical AI beats impressive AI</strong>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">"5 questions about AI in contracts" (46 comments) beats "introducing our AI platform" (14 comments). Specificity and usefulness drive comments; comments drive reach.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:20px;margin-bottom:8px">3</div>
+        <strong>Controversy = comments</strong>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">Levie's "AI isn't coming for your job" post: 37 comments vs 534 reactions = 6.9% comment rate vs industry avg ~1%. Disagreement is algorithm fuel.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:20px;margin-bottom:8px">4</div>
+        <strong>Human/culture &gt; product posts</strong>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">DocuWare CEO anniversary (338r, 41c) beats their product launch posts (~80r, ~5c). The LinkedIn 2026 algorithm weights comments 15× over likes.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:20px;margin-bottom:8px">5</div>
+        <strong>"Where you already work" framing</strong>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">DocuSign's Slack integration post (409r) outperformed standalone feature posts. Framing around existing tools reduces friction perception.</p>
+      </div>
+      <div class="card" style="border-top:3px solid var(--accent)">
+        <div style="font-size:20px;margin-bottom:8px">6</div>
+        <strong>Data governance is whitespace</strong>
+        <p style="color:var(--muted);font-size:13px;margin-top:8px">None of the four competitors are posting about data governance, compliance automation, or audit readiness. High-intent audience, underserved content — direct opportunity.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:16px">10 Topic Ideas (Steal &amp; Improve)</h3>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <thead>
+        <tr style="background:var(--surface);color:var(--muted);text-align:left">
+          <th style="padding:10px 12px">Topic Idea</th>
+          <th style="padding:10px 12px">Format</th>
+          <th style="padding:10px 12px">Engagement Type</th>
+          <th style="padding:10px 12px">Inspired By</th>
+          <th style="padding:10px 12px">Target Persona</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+          <td style="padding:10px 12px">"AI isn't coming for your documents. It's coming for your document process."</td>
+          <td style="padding:10px 12px">Provocative text post</td>
+          <td style="padding:10px 12px">Comments + debate</td>
+          <td style="padding:10px 12px">Levie / Box</td>
+          <td style="padding:10px 12px">Operations leaders</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)">
+          <td style="padding:10px 12px">"5 things CFOs actually ask before buying document software"</td>
+          <td style="padding:10px 12px">FAQ / list post</td>
+          <td style="padding:10px 12px">Comments from CFOs</td>
+          <td style="padding:10px 12px">DocuSign FAQ format</td>
+          <td style="padding:10px 12px">Finance decision-makers</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+          <td style="padding:10px 12px">"We just did [X] — here's what we learned" founder behind-the-scenes</td>
+          <td style="padding:10px 12px">Narrative / founder voice</td>
+          <td style="padding:10px 12px">Saves + shares</td>
+          <td style="padding:10px 12px">CEO personal pattern</td>
+          <td style="padding:10px 12px">Practitioners + buyers</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)">
+          <td style="padding:10px 12px">"Your documents live in 6 places. Here's the audit risk hiding in 4 of them."</td>
+          <td style="padding:10px 12px">Stat-led warning post</td>
+          <td style="padding:10px 12px">Saves (fear-of-missing)</td>
+          <td style="padding:10px 12px">Box unstructured data stat</td>
+          <td style="padding:10px 12px">Compliance / legal</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+          <td style="padding:10px 12px">Customer story: "From 2 hours to 8 minutes — how [role] handles approvals now"</td>
+          <td style="padding:10px 12px">Mini case study</td>
+          <td style="padding:10px 12px">Comments from peers</td>
+          <td style="padding:10px 12px">Review praise patterns</td>
+          <td style="padding:10px 12px">Operations / admin</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)">
+          <td style="padding:10px 12px">"Sign from Slack. Approve from Teams. We meet you where you already are."</td>
+          <td style="padding:10px 12px">Integration spotlight</td>
+          <td style="padding:10px 12px">Reactions from existing users</td>
+          <td style="padding:10px 12px">DocuSign Slack post</td>
+          <td style="padding:10px 12px">IT / digital-first teams</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+          <td style="padding:10px 12px">Poll: "Biggest doc bottleneck — approval delays, version chaos, or search?"</td>
+          <td style="padding:10px 12px">LinkedIn poll</td>
+          <td style="padding:10px 12px">Poll votes + comments</td>
+          <td style="padding:10px 12px">Question format pattern</td>
+          <td style="padding:10px 12px">Broad / discovery</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06);background:rgba(255,255,255,0.02)">
+          <td style="padding:10px 12px">Team culture moment — office win, milestone, or real customer thank-you</td>
+          <td style="padding:10px 12px">Photo + human caption</td>
+          <td style="padding:10px 12px">Reactions + warm comments</td>
+          <td style="padding:10px 12px">DocuWare CEO anniversary</td>
+          <td style="padding:10px 12px">All / brand awareness</td>
+        </tr>
+        <tr style="border-bottom:1px solid rgba(255,255,255,0.06)">
+          <td style="padding:10px 12px">"Data governance isn't a compliance checkbox. It's a competitive advantage."</td>
+          <td style="padding:10px 12px">Opinion / POV post</td>
+          <td style="padding:10px 12px">Comments from IT, regulators</td>
+          <td style="padding:10px 12px">Whitespace gap identified</td>
+          <td style="padding:10px 12px">Enterprise / regulated industries</td>
+        </tr>
+        <tr>
+          <td style="padding:10px 12px">Event recap with attendee quotes — "here's what we heard from 200 practitioners"</td>
+          <td style="padding:10px 12px">Event recap + photo carousel</td>
+          <td style="padding:10px 12px">Partner shares + tagging</td>
+          <td style="padding:10px 12px">DocuWare DocuWorld FOMO</td>
+          <td style="padding:10px 12px">Partner network + community</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="card" style="margin-top:24px;border-left:3px solid var(--muted);background:rgba(255,255,255,0.03)">
+      <p style="color:var(--muted);font-size:13px;margin:0"><strong style="color:var(--text)">Data note:</strong> LinkedIn gates most content behind login. Engagement figures are sourced from indexed public posts, Google-cached previews, and third-party social analytics summaries (June 2026). CEO post reach is disproportionately high because personal profiles get ~65% feed allocation vs ~5% for company pages under LinkedIn's 2026 algorithm.</p>
+    </div>
+  </div>
+
+</div><!-- /main -->
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Upload handler — logs date and bumps version badge
+document.getElementById('file-input').addEventListener('change', function(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  document.getElementById('update-badge').textContent = 'Last updated: ' + dateStr;
+
+  const currentVersion = document.getElementById('version-badge').textContent;
+  const vMatch = currentVersion.match(/v(\d+)/);
+  const newV = vMatch ? parseInt(vMatch[1]) + 1 : 2;
+  document.getElementById('version-badge').textContent = 'v' + newV + ' — ' + file.name.replace('.pdf','');
+
+  // Show diff banner on overview
+  const banner = document.querySelector('.diff-banner');
+  banner.innerHTML = `<span>🔄</span><div><strong>New report loaded: ${file.name}</strong><p>Manual diff required — open the new PDF alongside this dashboard to compare changes. In a future version, AI parsing will auto-highlight what changed.</p></div>`;
+});
+</script>
+</body>
+</html>
