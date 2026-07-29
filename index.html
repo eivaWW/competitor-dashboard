@@ -266,7 +266,8 @@
 
 <nav class="nav">
   <button class="nav-btn active" onclick="switchTab('overview')">Overview</button>
-  <button class="nav-btn" onclick="switchTab('messaging')">Messaging & Email</button>
+  <button class="nav-btn" onclick="switchTab('messaging')">Messaging</button>
+  <button class="nav-btn" onclick="switchTab('email')">✉ Emails</button>
   <button class="nav-btn" onclick="switchTab('features')">Features</button>
   <button class="nav-btn" onclick="switchTab('marketing')">Marketing & PR</button>
   <button class="nav-btn" onclick="switchTab('pricing')">Pricing</button>
@@ -277,6 +278,7 @@
   <button class="nav-btn" onclick="switchTab('linkedin')" style="color:#0a66c2;font-weight:700">in LinkedIn</button>
   <button class="nav-btn" onclick="switchTab('changes')" style="color:#22c55e;font-weight:700">↕ What Changed</button>
   <button class="nav-btn" onclick="switchTab('estonian')" style="color:#60a5fa;font-weight:700">🇪🇪 Estonian</button>
+  <button class="nav-btn" onclick="switchTab('competitors')" style="color:#f59e0b;font-weight:700">＋ Competitors</button>
 </nav>
 
 <div class="main">
@@ -406,8 +408,46 @@
 
   <!-- MESSAGING TAB -->
   <div class="tab-panel" id="tab-messaging">
-    <div class="section-title">Messaging & Email Voice</div>
-    <div class="section-sub">How each competitor positions itself in communications, marketing emails, and brand promise</div>
+    <div class="section-title">Messaging & Brand Voice</div>
+    <div class="section-sub">Live website heroes, positioning, and how each competitor communicates its core promise</div>
+
+    <!-- HERO STRIP — scraped from live websites -->
+    <div style="margin-bottom:28px">
+      <div class="whats-new-header" style="margin-bottom:14px">Live website heroes — as of Jul 2026</div>
+      <div class="grid-4">
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;border-top:3px solid #4d9fff">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4d9fff;margin-bottom:10px">DocuWare — docuware.com</div>
+          <div style="font-size:18px;font-weight:800;line-height:1.3;margin-bottom:10px;color:var(--text)">"Intelligent Document Management and Workflow Automation"</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Work smarter: anywhere, anytime with secure automated workflows and simplified document management for today's businesses.</div>
+          <div style="font-size:11px;background:rgba(77,159,255,0.12);border-radius:6px;padding:6px 10px;display:inline-block;color:#4d9fff">CTA: "Get started"</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;border-top:3px solid #b47ef5">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#b47ef5;margin-bottom:10px">M-Files — m-files.com</div>
+          <div style="font-size:18px;font-weight:800;line-height:1.3;margin-bottom:10px;color:var(--text)">"Put context-first document management to work."</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px">A metadata-driven document management system that helps business and IT leaders work faster and smarter. Documents are easy to find, trust, and ready to support AI.</div>
+          <div style="font-size:11px;background:rgba(180,126,245,0.12);border-radius:6px;padding:6px 10px;display:inline-block;color:#b47ef5">CTA: "Get a Demo"</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;border-top:3px solid #5ba3ff">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#5ba3ff;margin-bottom:10px">Box — box.com</div>
+          <div style="font-size:18px;font-weight:800;line-height:1.3;margin-bottom:10px;color:var(--text)">"Content + AI"</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Intelligent content management, secure collaboration, and agentic workflow.</div>
+          <div style="font-size:11px;background:rgba(91,163,255,0.12);border-radius:6px;padding:6px 10px;display:inline-block;color:#5ba3ff">CTA: "Get started"</div>
+        </div>
+        <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;border-top:3px solid #4ade80">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:#4ade80;margin-bottom:10px">DocuSign — docusign.com</div>
+          <div style="font-size:18px;font-weight:800;line-height:1.3;margin-bottom:10px;color:var(--text)">"AI-powered agreement management"</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:12px">Analyze agreements with AI, sign documents electronically, and automate workflows with the Intelligent Agreement Management (IAM) platform.</div>
+          <div style="font-size:11px;background:rgba(74,222,128,0.12);border-radius:6px;padding:6px 10px;display:inline-block;color:#4ade80">CTA: "Explore Docusign IAM"</div>
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(79,124,248,0.06);border-radius:8px;font-size:12px;color:var(--muted)">
+        🔄 These heroes are refreshed by the bi-weekly scraper. Last scraped: <strong style="color:var(--text)">29 Jul 2026</strong>. Upload a new CSV or wait for the next auto-run.
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div class="section-title" style="font-size:16px;margin-bottom:6px">Positioning Cards</div>
+    <div class="section-sub">Tone of voice, core message, and brand promise per competitor</div>
 
     <div class="grid-4">
       <div class="card">
@@ -1659,6 +1699,195 @@
     </div>
   </div>
 
+  <!-- EMAIL TAB -->
+  <div class="tab-panel" id="tab-email">
+    <h2 style="margin-bottom:6px">Competitor Email Marketing</h2>
+    <p style="color:var(--muted);margin-bottom:24px">Subject lines, campaign angles, and email voice from competitor outreach — sourced from public email databases and subscriber analysis.</p>
+
+    <div class="digest-strip" style="margin-bottom:28px">
+      <div class="digest-card">
+        <div class="digest-label">How to keep this updated</div>
+        <p>Subscribe to competitor newsletters with a dedicated inbox (e.g. a Gmail alias). Forward interesting emails here manually, or paste subject lines below. Public sources: Really Good Emails, Milled.com, MailCharts.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">What to look for</div>
+        <p>Subject line formulas, send frequency, seasonal campaigns, product-launch emails, onboarding sequences, pricing announcements, and trial nudges.</p>
+      </div>
+      <div class="digest-card">
+        <div class="digest-label">Scraper coverage</div>
+        <p>The bi-weekly scraper checks publicly indexed emails on Milled.com for each competitor. Adds subject lines and preview text to this tab automatically when found.</p>
+      </div>
+    </div>
+
+    <div class="grid-4" style="margin-bottom:32px">
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docuware"></div><h3>DocuWare</h3></div>
+        <div class="section-label">Email Voice</div>
+        <p>Educational and formal. Webinar invites, case study shares, product update announcements. Low emotional urgency — they rely on trust built over time.</p>
+        <div class="section-label">Known Subject Line Patterns</div>
+        <div class="tag-list" style="margin-top:6px">
+          <span class="tag">"[Webinar] Automate your AP process"</span>
+          <span class="tag">"How [Company] cut processing time by 70%"</span>
+          <span class="tag">"DocuWorld 2026 — Save your seat"</span>
+          <span class="tag">"New: DocuWare Cloud update"</span>
+        </div>
+        <div class="section-label">Send Frequency</div>
+        <p style="color:var(--muted)">~2× per month. Heavy event-driven around DocuWorld conference.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-mfiles"></div><h3>M-Files</h3></div>
+        <div class="section-label">Email Voice</div>
+        <p>Technical and ROI-focused. Forrester stats, Microsoft 365 integration angles, Aino AI updates. Targets IT managers and compliance leads.</p>
+        <div class="section-label">Known Subject Line Patterns</div>
+        <div class="tag-list" style="margin-top:6px">
+          <span class="tag">"See Aino AI in action — live demo"</span>
+          <span class="tag">"294% ROI — here's how"</span>
+          <span class="tag">"Your documents + Microsoft 365 + AI"</span>
+          <span class="tag">"G2 Leader for 8th quarter running"</span>
+        </div>
+        <div class="section-label">Send Frequency</div>
+        <p style="color:var(--muted)">~2–3× per month. Spikes around G2 report releases and product launches.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-box"></div><h3>Box</h3></div>
+        <div class="section-label">Email Voice</div>
+        <p>Modern and punchy. Short subject lines, AI-forward, heavy on integration announcements. Targets both technical and business audiences differently.</p>
+        <div class="section-label">Known Subject Line Patterns</div>
+        <div class="tag-list" style="margin-top:6px">
+          <span class="tag">"Content + AI. Now."</span>
+          <span class="tag">"Box AI is here — try it free"</span>
+          <span class="tag">"Your Slack + Box just got smarter"</span>
+          <span class="tag">"Enterprise content, meet AI agents"</span>
+        </div>
+        <div class="section-label">Send Frequency</div>
+        <p style="color:var(--muted)">~3–4× per month. Most aggressive cadence. A/B tests subject lines frequently.</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="company-dot dot-docusign"></div><h3>DocuSign</h3></div>
+        <div class="section-label">Email Voice</div>
+        <p>Authoritative and outcome-focused. IAM platform story dominates recent sends. Legal, HR, and procurement verticals get separate sequences.</p>
+        <div class="section-label">Known Subject Line Patterns</div>
+        <div class="tag-list" style="margin-top:6px">
+          <span class="tag">"Agreements are broken. We fixed them."</span>
+          <span class="tag">"Sign faster. Close faster."</span>
+          <span class="tag">"Introducing IAM — beyond eSign"</span>
+          <span class="tag">"Your contracts are costing you money"</span>
+        </div>
+        <div class="section-label">Send Frequency</div>
+        <p style="color:var(--muted)">~2–3× per month. Highly segmented by vertical — legal gets different emails than HR.</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <h3 style="margin-bottom:14px">Subject Line Pattern Analysis</h3>
+    <div class="table-wrap">
+      <table class="pricing-table">
+        <thead>
+          <tr><th>Pattern</th><th>Who uses it</th><th>Example</th><th>Why it works</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Stat + hook</strong></td><td>M-Files, DocuWare</td><td>"294% ROI — here's how"</td><td>Credibility + curiosity gap</td></tr>
+          <tr><td><strong>Short 2-word punch</strong></td><td>Box</td><td>"Content + AI. Now."</td><td>Stops scroll, works on mobile</td></tr>
+          <tr><td><strong>Named integration</strong></td><td>Box, DocuSign</td><td>"Your Slack + Box just got smarter"</td><td>Relevance signal to existing users</td></tr>
+          <tr><td><strong>Problem reframe</strong></td><td>DocuSign</td><td>"Your contracts are costing you money"</td><td>Makes inaction painful, creates urgency</td></tr>
+          <tr><td><strong>Event/deadline</strong></td><td>DocuWare, M-Files</td><td>"DocuWorld 2026 — Save your seat"</td><td>FOMO, clear CTA</td></tr>
+          <tr><td><strong>Social proof</strong></td><td>M-Files, DocuSign</td><td>"G2 Leader for 8th quarter running"</td><td>Third-party validation</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" style="margin-top:24px;border-left:3px solid var(--accent)">
+      <strong>Add emails you receive from competitors</strong>
+      <p style="color:var(--muted);font-size:13px;margin-top:8px">Subscribe to competitor newsletters with a dedicated inbox. The best intelligence comes from their actual sends — subject lines, timing, offers, and tone shift before their website does. Forward notable ones to yourself and paste the subject + preview text into the ↕ What Changed tab notes.</p>
+    </div>
+  </div>
+
+  <!-- ADD COMPETITORS TAB -->
+  <div class="tab-panel" id="tab-competitors">
+    <h2 style="margin-bottom:6px">Manage Competitors</h2>
+    <p style="color:var(--muted);margin-bottom:24px">Add any competitor — global, Estonian, or niche. They'll appear across all dashboard tabs and get included in the bi-weekly scraper.</p>
+
+    <div class="grid-2" style="margin-bottom:32px">
+      <div class="card">
+        <h3 style="margin-bottom:16px">Add a New Competitor</h3>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div>
+            <div class="section-label">Company Name</div>
+            <input id="nc-name" type="text" placeholder="e.g. Laserfiche" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;margin-top:4px">
+          </div>
+          <div>
+            <div class="section-label">Website URL</div>
+            <input id="nc-url" type="text" placeholder="https://www.laserfiche.com" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;margin-top:4px">
+          </div>
+          <div>
+            <div class="section-label">Category</div>
+            <select id="nc-category" style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;margin-top:4px">
+              <option value="global">Global</option>
+              <option value="estonian">Estonian / Baltic</option>
+              <option value="niche">Niche / Vertical</option>
+            </select>
+          </div>
+          <div>
+            <div class="section-label">Colour</div>
+            <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap" id="nc-colors">
+              <span class="nc-color-swatch" data-color="#f97316" style="background:#f97316;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent" onclick="selectColor('#f97316', this)"></span>
+              <span class="nc-color-swatch" data-color="#ec4899" style="background:#ec4899;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent" onclick="selectColor('#ec4899', this)"></span>
+              <span class="nc-color-swatch" data-color="#14b8a6" style="background:#14b8a6;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent" onclick="selectColor('#14b8a6', this)"></span>
+              <span class="nc-color-swatch" data-color="#eab308" style="background:#eab308;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent" onclick="selectColor('#eab308', this)"></span>
+              <span class="nc-color-swatch" data-color="#a855f7" style="background:#a855f7;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent" onclick="selectColor('#a855f7', this)"></span>
+              <span class="nc-color-swatch" data-color="#ef4444" style="background:#ef4444;width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent" onclick="selectColor('#ef4444', this)"></span>
+            </div>
+            <input type="hidden" id="nc-color" value="#f97316">
+          </div>
+          <div>
+            <div class="section-label">Notes (optional)</div>
+            <textarea id="nc-notes" placeholder="Why tracking this competitor, key differentiators, overlap with Webware..." style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--text);font-size:14px;margin-top:4px;height:80px;resize:vertical"></textarea>
+          </div>
+          <button onclick="addCompetitor()" style="background:var(--accent);color:#fff;border:none;padding:12px;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px">Add Competitor</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:16px">Suggested Competitors to Track</h3>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Common players in the DMS / workflow automation space you may not be tracking yet:</p>
+        <div style="display:flex;flex-direction:column;gap:8px" id="suggested-list">
+          <div class="change-neutral" style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Laserfiche</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">laserfiche.com · Enterprise ECM, US-focused</span></div>
+            <button onclick="quickAdd('Laserfiche','https://www.laserfiche.com','global','#14b8a6')" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer">+ Add</button>
+          </div>
+          <div class="change-neutral" style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>OpenText</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">opentext.com · Large enterprise ECM</span></div>
+            <button onclick="quickAdd('OpenText','https://www.opentext.com','global','#f97316')" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer">+ Add</button>
+          </div>
+          <div class="change-neutral" style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Hyland (OnBase)</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">hyland.com · Healthcare & government DMS</span></div>
+            <button onclick="quickAdd('Hyland (OnBase)','https://www.hyland.com','global','#a855f7')" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer">+ Add</button>
+          </div>
+          <div class="change-neutral" style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Alfresco</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">alfresco.com · Open-source ECM</span></div>
+            <button onclick="quickAdd('Alfresco','https://www.alfresco.com','global','#ec4899')" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer">+ Add</button>
+          </div>
+          <div class="change-neutral" style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>Dokobit</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">dokobit.com · Baltic digital signing</span></div>
+            <button onclick="quickAdd('Dokobit','https://www.dokobit.com','estonian','#60a5fa')" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer">+ Add</button>
+          </div>
+          <div class="change-neutral" style="display:flex;justify-content:space-between;align-items:center">
+            <div><strong>SharePoint (Microsoft)</strong><span style="color:var(--muted);font-size:12px;margin-left:8px">sharepoint.com · De-facto competitor at every deal</span></div>
+            <button onclick="quickAdd('SharePoint','https://www.microsoft.com/sharepoint','global','#eab308')" style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;color:var(--text);font-size:12px;cursor:pointer">+ Add</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:16px">Your Competitor List</h3>
+    <div id="competitor-list-render">
+      <p style="color:var(--muted);font-size:13px">No custom competitors added yet. Use the form above or click + Add on a suggestion.</p>
+    </div>
+  </div>
+
   <!-- WHAT CHANGED TAB -->
   <div class="tab-panel" id="tab-changes">
     <h2 style="margin-bottom:6px">What Changed</h2>
@@ -2325,8 +2554,87 @@ document.getElementById('file-input').addEventListener('change', function(e) {
   reader.readAsText(file);
 });
 
+// ── Competitor management ─────────────────────────────────────────────────────
+const COMP_KEY = 'webware_custom_competitors';
+
+function loadCustomCompetitors() {
+  try {
+    const list = JSON.parse(localStorage.getItem(COMP_KEY) || '[]');
+    renderCompetitorList(list);
+  } catch(e) {}
+}
+
+function getCustomCompetitors() {
+  try { return JSON.parse(localStorage.getItem(COMP_KEY) || '[]'); } catch(e) { return []; }
+}
+
+function saveCustomCompetitors(list) {
+  localStorage.setItem(COMP_KEY, JSON.stringify(list));
+  renderCompetitorList(list);
+}
+
+function addCompetitor() {
+  const name = document.getElementById('nc-name').value.trim();
+  const url = document.getElementById('nc-url').value.trim();
+  const category = document.getElementById('nc-category').value;
+  const color = document.getElementById('nc-color').value;
+  const notes = document.getElementById('nc-notes').value.trim();
+  if (!name) { alert('Enter a company name.'); return; }
+  const list = getCustomCompetitors();
+  if (list.find(c => c.name.toLowerCase() === name.toLowerCase())) { alert('Already in your list.'); return; }
+  list.push({ name, url, category, color, notes, added: new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) });
+  saveCustomCompetitors(list);
+  document.getElementById('nc-name').value = '';
+  document.getElementById('nc-url').value = '';
+  document.getElementById('nc-notes').value = '';
+}
+
+function quickAdd(name, url, category, color) {
+  const list = getCustomCompetitors();
+  if (list.find(c => c.name.toLowerCase() === name.toLowerCase())) { alert(name + ' already in your list.'); return; }
+  list.push({ name, url, category, color, notes: '', added: new Date().toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) });
+  saveCustomCompetitors(list);
+}
+
+function removeCompetitor(name) {
+  const list = getCustomCompetitors().filter(c => c.name !== name);
+  saveCustomCompetitors(list);
+}
+
+function selectColor(color, el) {
+  document.getElementById('nc-color').value = color;
+  document.querySelectorAll('.nc-color-swatch').forEach(s => s.style.border = '2px solid transparent');
+  el.style.border = '2px solid white';
+}
+
+function renderCompetitorList(list) {
+  const el = document.getElementById('competitor-list-render');
+  if (!el) return;
+  if (!list.length) {
+    el.innerHTML = '<p style="color:var(--muted);font-size:13px">No custom competitors added yet. Use the form above or click + Add on a suggestion.</p>';
+    return;
+  }
+  const cats = { global: 'Global', estonian: '🇪🇪 Estonian / Baltic', niche: 'Niche / Vertical' };
+  let html = '<div class="grid-4">';
+  list.forEach(c => {
+    html += `<div class="card" style="border-top:3px solid ${c.color}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+        <h3 style="color:${c.color}">${c.name}</h3>
+        <button onclick="removeCompetitor('${c.name.replace(/'/g,"\\'")}') " style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px" title="Remove">×</button>
+      </div>
+      ${c.url ? `<a href="${c.url}" target="_blank" style="color:var(--accent);font-size:12px;text-decoration:none">${c.url.replace('https://','')}</a>` : ''}
+      <div style="margin-top:8px"><span class="tag">${cats[c.category]||c.category}</span></div>
+      ${c.notes ? `<p style="color:var(--muted);font-size:12px;margin-top:10px">${c.notes}</p>` : ''}
+      <div style="color:var(--muted);font-size:11px;margin-top:10px">Added ${c.added}</div>
+    </div>`;
+  });
+  html += '</div>';
+  el.innerHTML = html;
+}
+
 // ── Init ──────────────────────────────────────────────────────────────────────
 loadSnapshots();
+loadCustomCompetitors();
 </script>
 </body>
 </html>

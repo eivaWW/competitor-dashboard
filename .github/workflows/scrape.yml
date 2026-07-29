@@ -1,0 +1,32 @@
+name: Bi-weekly competitor scrape
+
+on:
+  schedule:
+    - cron: '0 6 1,15 * *'   # 1st and 15th of every month at 06:00 UTC
+  workflow_dispatch:           # allow manual trigger from GitHub Actions UI
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: npm install node-fetch@3 cheerio
+
+      - name: Run scraper
+        run: node scripts/scrape.js
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Commit updated data
+        run: |
+          git config user.email "bot@webware.eu"
+          git config user.name "Webware Scraper Bot"
+          git add data.json
+          git diff --staged --quiet || git commit -m "chore: bi-weekly competitor data update $(date -u +%Y-%m-%d)"
+          git push

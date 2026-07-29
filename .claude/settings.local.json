@@ -19,7 +19,14 @@
       "WebFetch(domain:www.softwareadvice.com)",
       "WebFetch(domain:www.linkedin.com)",
       "WebFetch(domain:industryanalysts.com)",
-      "WebFetch(domain:www.prnewswire.com)"
+      "WebFetch(domain:www.prnewswire.com)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "WebFetch(domain:www.docuware.com)",
+      "WebFetch(domain:www.m-files.com)",
+      "WebFetch(domain:www.box.com)",
+      "WebFetch(domain:www.docusign.com)"
     ]
   }
 }

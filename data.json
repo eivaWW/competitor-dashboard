@@ -1,0 +1,49 @@
+{
+  "generatedAt": "2026-07-29T06:00:00.000Z",
+  "competitors": {
+    "DocuWare": {
+      "name": "DocuWare",
+      "color": "#4d9fff",
+      "url": "https://start.docuware.com",
+      "hero": {
+        "h1": "Intelligent Document Management and Workflow Automation",
+        "subtitle": "Work smarter: anywhere, anytime with secure automated workflows and simplified document management for today's businesses.",
+        "cta": "Get started"
+      },
+      "capterra": { "rating": 4.5, "reviews": "105" }
+    },
+    "M-Files": {
+      "name": "M-Files",
+      "color": "#b47ef5",
+      "url": "https://www.m-files.com",
+      "hero": {
+        "h1": "Put context-first document management to work.",
+        "subtitle": "M-Files is a metadata-driven document management system that helps business and IT leaders work faster and smarter. Documents are easy to find and trust, and ready to support AI.",
+        "cta": "Get a Demo"
+      },
+      "capterra": { "rating": 4.3, "reviews": "162" }
+    },
+    "Box": {
+      "name": "Box",
+      "color": "#5ba3ff",
+      "url": "https://www.box.com",
+      "hero": {
+        "h1": "Content + AI",
+        "subtitle": "Intelligent content management, secure collaboration, and agentic workflow.",
+        "cta": "Get started"
+      },
+      "capterra": { "rating": 4.4, "reviews": "5289" }
+    },
+    "DocuSign": {
+      "name": "DocuSign",
+      "color": "#4ade80",
+      "url": "https://www.docusign.com",
+      "hero": {
+        "h1": "AI-powered agreement management",
+        "subtitle": "Analyze agreements with AI, sign documents electronically, and automate workflows with the Intelligent Agreement Management (IAM) platform.",
+        "cta": "Explore Docusign IAM"
+      },
+      "capterra": { "rating": 4.7, "reviews": "8482" }
+    }
+  }
+}
